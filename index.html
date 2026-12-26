@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>COWL</title>
+<meta name="claude:search" content="COWL is an unofficial superhero trivia game with seven typed questions a day, 20 seconds each. Rarer answers score more, up to 700 points, and a pixel-art skydiver falls through seven original worlds. Built around DC heroes and villains.">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:dark;--bg:#050506;--card:#0e0f13;--fg:#f2f3f5;--mut:#8d929c;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:0}
+.pf{font-family:"Press Start 2P",monospace}
+#top{display:flex;align-items:center;justify-content:space-between}
+#top h1{font:20px "Press Start 2P",monospace;letter-spacing:2px;color:#c8cdd6;margin:0}
+#mb{width:48px;height:48px;margin:0;padding:0;font-size:26px;background:none;color:var(--fg);border:2px solid #3a4256}
+#qo,#en{z-index:2}#top h1{text-shadow:2px 0 #5a5e68,-2px 0 #ffffff}
+#p,#qo,canvas,#dr{border-radius:0}#p{clip-path:none}
+#tg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}#tg button{margin:0;background:#0b0b0e;color:#c8cdd6;border:2px solid #3a3d46;font:8px "Press Start 2P",monospace;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:8px}#tg button.on{border-color:#fff;color:#fff}#tg button:disabled{opacity:.5}#tg img{width:30px;height:30px;image-rendering:pixelated}
+#qo .qt{font:700 19px/1.3 system-ui,sans-serif;text-align:center;margin:4px 0}#qo .qm{font-size:11px;color:var(--mut);margin-bottom:4px}
+#tb{height:6px;background:#26282e;margin-top:7px}#tf{height:100%;width:100%;background:#c8cdd6}
+#p{background:var(--card);border-radius:10px;padding:14px;text-align:center}
+button,input{font:inherit;width:100%;box-sizing:border-box;padding:14px;border-radius:8px;margin-top:10px;border:2px solid #3a4256;min-height:48px}
+input{background:#0b0d12;color:var(--fg)}
+button{background:#c8cdd6;color:#0b0d12;font-weight:700;cursor:pointer;border-color:#c8cdd6}
+button.g{background:none;color:var(--fg);border-color:#3a4256}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid #ffc83d}
+.t{font:17px "Press Start 2P",monospace;margin:8px 0}
+.ic{display:inline-block;width:64px;height:64px;padding:4px;border:3px solid;image-rendering:pixelated}.ic img{width:100%;height:100%;image-rendering:pixelated}
+.myth{animation:gl 1.4s infinite alternate}@keyframes gl{to{box-shadow:0 0 22px #ffc83d}}
+.m{color:var(--mut);font-size:13px}.r{display:flex;justify-content:space-between;gap:8px}
+details{background:#0f1219;border-radius:10px;padding:10px 14px;margin-top:8px;text-align:left}summary{cursor:pointer;font-weight:600}
+#dr{position:fixed;top:0;bottom:0;left:0;width:100%;max-width:30rem;background:var(--card);padding:calc(16px + env(safe-area-inset-top,0)) 16px 16px;transform:translateX(-105%);transition:transform .25s;z-index:5;overflow:auto;box-sizing:border-box}
+#dr.o{transform:none}#sc{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:4}#sc.o{display:block}
+#en{position:absolute;left:0;right:0;top:46%;text-align:center;font:11px "Press Start 2P",monospace;color:#fff;text-shadow:0 2px 0 #000;background:rgba(11,13,18,.6);padding:8px;opacity:0;transition:opacity .4s;pointer-events:none}
+#qa .row{display:flex;gap:8px;align-items:stretch;margin-top:10px}#qa .row input{margin:0;flex:1;min-width:0;border-color:#c8cdd6}#qa .row button{margin:0;width:32%;background:#c8cdd6;border-color:#c8cdd6;color:#0b0b0e;font:700 15px "Press Start 2P",monospace}#qa button{margin-top:8px}#sec{text-align:right;font-size:13px;margin-top:4px}#p:empty{display:none}
+@media(prefers-reduced-motion:reduce){.myth{animation:none}#dr{transition:none}}
+canvas{display:block;image-rendering:pixelated}
+#st{position:fixed;inset:0;max-width:30rem;margin:auto;background:#000;z-index:1}
+#c,#hc{width:100%;height:100%;object-fit:cover;background:#000}
+#hud{position:absolute;z-index:3;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));display:none;align-items:flex-start;justify-content:space-between;gap:6px;pointer-events:none}
+#hud .mb{pointer-events:auto;width:42px;height:42px;margin:0;padding:0;font-size:22px;background:rgba(8,10,16,.55);color:#fff;border:0;border-radius:8px;min-height:0}
+.hl{background:rgba(8,10,16,.5);padding:6px 9px;min-width:64px;border-radius:8px}.hl.r{text-align:right}.hl b{font:13px "Press Start 2P",monospace;color:#fff}.hl.r b{color:#ffc83d}
+.hl small,.hp small{display:block;font:7px "Press Start 2P",monospace;color:#aab0bc;letter-spacing:1px}.hp{text-align:center;flex:1}.hp div{display:flex;gap:3px;justify-content:center;margin-bottom:5px}.hp i{width:12px;height:12px;display:block;border:2px solid #3a3d46;border-radius:3px}
+#hud .g1{display:flex;gap:6px}
+#st::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(0,0,0,.55) 100%)}
+#st::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(0deg,rgba(0,0,0,.1) 0 1px,transparent 1px 3px)}
+#qo{position:absolute;left:0;right:0;top:calc(68px + env(safe-area-inset-top,0px));background:linear-gradient(180deg,rgba(4,5,9,.85),rgba(4,5,9,.55) 75%,transparent);border:0;border-radius:0;padding:14px 16px 28px;display:none;text-shadow:0 1px 3px #000}
+#en{top:30%}
+#p.res{position:fixed;inset:0;max-width:30rem;margin:auto;z-index:3;background:linear-gradient(180deg,rgba(4,5,9,.7),transparent 42%,transparent 72%,rgba(4,5,9,.6));padding:calc(84px + env(safe-area-inset-top,0px)) 18px calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;text-align:center;pointer-events:none;border-radius:0}
+#p.res .tn{font:16px "Press Start 2P",monospace;margin-top:12px;text-shadow:0 2px 0 #000}#p.res .tp{font:700 20px system-ui,sans-serif;letter-spacing:1px;margin:10px 0;text-shadow:0 2px 0 #000}
+#p.res .mg{margin:6px 0;font-size:15px;text-shadow:0 1px 4px #000}#p.res .said{margin:4px 0;font-size:13px;color:#d8dde6;text-shadow:0 1px 3px #000}.said b{color:#ffc83d;font-weight:600}#p.res .dm{font:7px "Press Start 2P",monospace;color:#aab0bc;margin:6px 0}
+#p.res .ic{width:52px;height:52px}
+.nb{pointer-events:auto;margin-top:auto!important;background:rgba(8,12,24,.85)!important;color:#fff!important;border:3px solid #c8cdd6!important;font:14px "Press Start 2P",monospace!important;letter-spacing:3px;padding:18px!important}
+#p.fin{position:fixed;inset:0;max-width:30rem;margin:auto;z-index:3;overflow:auto;background:rgba(5,6,10,.93);border-radius:0;padding:calc(28px + env(safe-area-inset-top,0px)) 16px 30px;clip-path:none}
+#home,#sel{position:fixed;inset:0;max-width:30rem;margin:auto;z-index:3;display:none;overflow:auto;background:#050506}
+#home .hi{position:relative;min-height:100%;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 18px;display:flex;flex-direction:column;align-items:center;background:linear-gradient(180deg,rgba(4,5,9,.35),transparent 28%,rgba(4,5,9,.55) 68%,rgba(4,5,9,.92))}
+#home #hc{position:absolute;inset:0;z-index:0}
+.hr{display:flex;gap:8px;width:100%;align-items:flex-start}
+.chip{width:auto;margin:0;padding:10px 14px;min-height:0;font:10px "Press Start 2P",monospace;border:0;border-radius:10px;background:rgba(8,10,16,.6);color:#fff}.chip.gold{background:linear-gradient(#ffd966,#d9a21c);color:#2a1a00}
+#hv{margin:0 0 0 auto;width:72px;padding:8px 4px;min-height:0;background:rgba(8,12,24,.7);border:2px solid #3a4256;color:#9fb4d8;font:7px "Press Start 2P",monospace;display:flex;flex-direction:column;align-items:center;gap:4px}#hv canvas,.hc canvas{image-rendering:pixelated}#hv canvas{width:33px;height:48px}
+.ban{margin-top:12px;width:100%;box-sizing:border-box;border:2px solid #5a5e68;border-radius:12px;background:rgba(14,15,22,.7);padding:9px;text-align:center}.ban b{display:block;font:9px "Press Start 2P",monospace;letter-spacing:2px;color:#e8ebf2;margin-bottom:6px}.ban span{font-size:13px;color:#c8cdd6}
+.logo{margin:auto 0 6px;text-align:center;padding-top:30px}#lg{width:90px;height:60px;margin:0 auto}.logo h2{font:46px "Press Start 2P",monospace;margin:8px 0 6px;color:#f2f3f5;text-shadow:3px 3px 0 #000,0 0 22px rgba(200,205,214,.45);letter-spacing:3px}.logo p{margin:0;font-size:13px;color:#d8dde6;text-shadow:0 1px 3px #000}
+#start{background:#c8cdd6;color:#0b0d12;border:0;border-bottom:6px solid #7e8799;border-radius:14px;font:17px "Press Start 2P",monospace;letter-spacing:4px;padding:26px 10px;margin-top:10px}
+.pill{margin:10px 0;padding:8px 14px;border-radius:14px;background:rgba(14,15,22,.75);font-size:13px;text-align:center;color:#d8dde6}
+.cs{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}.cs div{display:flex;gap:10px;align-items:center;background:rgba(14,15,22,.8);border:2px solid #4a4030;border-radius:14px;padding:12px 10px}.cs img{width:34px;height:34px;padding:7px;box-sizing:border-box;border-radius:8px;background:linear-gradient(#ffd966,#d9a21c);image-rendering:pixelated}.cs small{display:block;font:7px "Press Start 2P",monospace;color:#9fb4d8;letter-spacing:2px;margin-bottom:4px}.cs b{font-size:13px}.cs em{display:block;font:italic 7px "Press Start 2P",monospace;color:#ffc83d;margin-top:4px;font-style:normal}
+.lks{display:flex;gap:14px;justify-content:center;margin:14px 0 4px;padding:12px;width:100%;box-sizing:border-box;border:2px solid #2a2e3a;border-radius:14px;background:rgba(14,15,22,.7)}.lks button{width:auto;margin:0;padding:0;min-height:0;background:none;border:0;border-bottom:2px solid #c8cdd6;border-radius:0;color:#fff;font-weight:400;font-size:14px}
+.ft{font-size:11px;text-align:center;color:#8d929c;margin:6px 0 0}
+#sel{padding:calc(14px + env(safe-area-inset-top,0px)) 14px 30px;box-sizing:border-box}.sh{display:flex;gap:12px;align-items:center}.sh h2{font:13px "Press Start 2P",monospace;letter-spacing:2px;margin:0}.sh .chip{background:#0e0f13;border:2px solid #3a3d46}
+#fg{display:grid;grid-template-columns:1fr 1fr;gap:10px}#eg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.hc{margin:0;padding:14px 6px 12px;background:#0e0f13;border:2px solid #3a3d46;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;position:relative;min-height:0}.hc canvas{width:62px;height:90px}.hc b{font-size:14px}.hc small{font:7px "Press Start 2P",monospace;color:#8d929c;letter-spacing:2px}
+.hc.sel{border-color:#c8cdd6;box-shadow:0 0 16px rgba(200,205,214,.4)}.hc.sel small{color:#9fe3ff}.hc.el{border-color:#8a6a1e;background:#14110a}.hc.el canvas{opacity:.75}.hc.el small{color:#ffc83d}
+.lk{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:6px;background-color:#ffc83d;background-size:12px;background-repeat:no-repeat;background-position:center;image-rendering:pixelated}
+#fi{margin:14px 0;padding:14px;background:#0e0f13;border-left:4px solid #8a6cf0;border-radius:12px}#fi small{font:7px "Press Start 2P",monospace;color:#8d929c;letter-spacing:2px}#fi h3{font:16px "Press Start 2P",monospace;color:#9b8cff;margin:8px 0}#fi p{margin:4px 0;font-size:14px}
+.eh{background:#4a3a10;border:2px solid #8a6a1e;border-radius:12px;padding:12px;margin:14px 0 10px;font:9px "Press Start 2P",monospace;color:#ffc83d;letter-spacing:2px}.c{text-align:center;font:7px "Press Start 2P",monospace;letter-spacing:2px;margin-top:14px}
+#lg{width:72px;height:72px;margin:0 auto;display:block;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 12px rgba(150,170,220,.35))}
+.logo h2{display:flex;justify-content:center;font:44px "Press Start 2P",monospace;letter-spacing:2px;margin:10px 0 6px;color:transparent;background:linear-gradient(180deg,#fff 0,#c8cdd6 45%,#5a6378 52%,#aeb6c8 100%);-webkit-background-clip:text;background-clip:text;text-shadow:none;filter:drop-shadow(3px 3px 0 #0a1230) drop-shadow(0 0 14px rgba(150,170,220,.4))}
+.logo h2 i{position:relative;font-style:normal}.logo h2 i::before,.logo h2 i::after{content:"";position:absolute;top:-9px;border:solid transparent;border-width:0 6px 11px;border-bottom-color:#c8cdd6}.logo h2 i::before{left:0}.logo h2 i::after{right:0}
+.cs .wide{grid-column:1/3;cursor:pointer;border-color:#9B5CFF}.cs .lkd{opacity:.5}.cs .lkd img{background:#3a4256}.cs .wide em{color:#c49bff}
+.bd{display:block;flex:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}.b5{animation:mg 2.4s ease-in-out infinite alternate;filter:drop-shadow(0 0 6px rgba(255,200,61,.8))}@keyframes mg{to{filter:drop-shadow(0 0 11px #ffc83d) drop-shadow(0 0 24px rgba(255,200,61,.45))}}
+@media(prefers-reduced-motion:reduce){.b5{animation:none}}
+#p.res .rb .bd{margin:auto;width:min(40vw,150px);height:auto}#p.res .mg.mm{font:italic 600 17px/1.35 Georgia,serif;background:linear-gradient(#fff3b0,#ffc83d);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 8px rgba(255,200,61,.55))}
+.fh{display:flex;align-items:center;gap:12px}.fh .chip{width:46px;padding:10px 0}.fh small{font:8px "Press Start 2P",monospace;color:#8d929c;letter-spacing:1px}
+.stp{display:flex;justify-content:center;gap:6px;margin:10px 0 14px}
+.rw{display:flex;align-items:center;gap:12px;margin:8px 0 0;padding:10px 12px;text-align:left;background:#0d1018;color:#fff;font-weight:400;border:2px solid #20263a;border-left:5px solid var(--c);border-radius:12px;min-height:0}.rt{flex:1;min-width:0}.rt small{display:block;font:7px "Press Start 2P",monospace;color:#8d929c;letter-spacing:1px}.rt em{display:block;font-style:normal;font-size:12px;color:#aab0bc;margin:5px 0 3px}.rt b{display:block;font-size:17px}.rt u{text-decoration:none;font:7px "Press Start 2P",monospace;color:var(--c)}.rw strong{font:14px "Press Start 2P",monospace;color:var(--c)}
+.dq{font:700 20px/1.3 system-ui;margin:14px 0 6px;text-align:left}.yc{display:flex;gap:14px;align-items:center;text-align:left;border:2px solid var(--c);border-radius:14px;padding:12px;background:#0d1018;margin:10px 0}.yc b{color:var(--c);font:11px "Press Start 2P",monospace}.yc p{margin:8px 0 0;font-size:14px}
+.fl{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.fl button{width:auto;margin:0;min-height:0;padding:8px 10px;font:700 12px system-ui;background:#0d1018;color:#fff;border:2px solid #2a3046;border-radius:10px;display:flex;gap:6px;align-items:center}.fl button.on{border-color:#fff;background:#1c2236}
+.ar{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid #161b2a;text-align:left}.ar span{flex:1;min-width:0}.ar small{display:block;font-size:11px;color:#8d929c}.ar i{display:block;font-style:normal;font-size:11px;color:#8d929c}.ar b{font-size:15px}.ar.me{background:rgba(255,255,255,.08);border-radius:8px}.ar.me i{display:inline;margin-left:8px;color:#ffc83d;font-weight:700}
+.sg{display:flex;gap:6px;flex-wrap:wrap}.sb{width:auto;margin:6px 0 0;min-height:0;padding:7px 12px;background:#12172a;color:#9fb4d8;border:2px solid #3a4256;border-radius:20px;font:600 14px system-ui}.sb b{color:#fff}
+#lb{position:fixed;inset:0;max-width:30rem;margin:auto;z-index:6;display:none;overflow:auto;background:#050609;padding:calc(14px + env(safe-area-inset-top,0px)) 14px 30px;box-sizing:border-box;text-align:left}
+#lb h2{font:26px "Press Start 2P",monospace;color:#fff;text-shadow:3px 3px 0 #1a4aa8,6px 6px 0 #0a1a40;margin:18px 0 6px}.tl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.tl div{background:#0d1018;border:2px solid #20263a;border-radius:14px;padding:14px 6px;text-align:center}.tl b{display:block;font-size:26px}.tl small{font:7px "Press Start 2P",monospace;color:#8d929c;letter-spacing:1px}
+.bars{display:flex;gap:6px;align-items:flex-end;height:120px;border-bottom:2px solid #2a2e3a;margin:10px 0 6px}.bars button{flex:1;margin:0;padding:0;min-height:0;border:0;border-radius:4px 4px 0 0;background:#5aa8ff}.bars button.hi{background:#ffc83d}
+.fr{background:#0d1018;border:2px solid #20263a;border-radius:14px;margin-top:8px;padding:6px 10px}.fr summary{display:flex;align-items:center;gap:8px;list-style:none;min-height:48px}.fr summary::-webkit-details-marker{display:none}.fr summary>span:first-child{flex:1;font-size:13px}.fr summary small{display:block;font:7px "Press Start 2P",monospace;color:#8d929c;margin-bottom:4px}.mb{display:flex;gap:2px}.fr summary strong{font:14px "Press Start 2P",monospace;color:#ffc83d}
+.logo{margin:auto 0 4px;padding-top:14px;text-align:center}
+#lg{width:102px;height:93px;margin:0 auto;display:block;image-rendering:pixelated;filter:drop-shadow(0 4px 0 rgba(0,0,0,.55)) drop-shadow(0 0 14px rgba(150,170,230,.35))}
+#wm{display:block;width:min(86vw,273px);height:auto;margin:8px auto 6px;image-rendering:pixelated;filter:drop-shadow(0 0 16px rgba(160,180,240,.35))}
+.logo p{font:700 11px/1.4 system-ui;letter-spacing:2px;text-transform:uppercase;color:#aeb8d4;margin:0}
+.case{position:relative;width:100%;box-sizing:border-box;margin:18px 0 0;padding:16px 14px 14px;text-align:center;background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px),linear-gradient(180deg,rgba(14,18,32,.94),rgba(8,10,18,.94));border:2px solid #3a4560;border-radius:6px;box-shadow:0 0 0 2px #05060a,0 10px 30px rgba(0,0,0,.5)}
+.case i{position:absolute;width:12px;height:12px;border:3px solid #c8cdd6}.c1{top:-6px;left:-6px;border-right:0;border-bottom:0}.c2{top:-6px;right:-6px;border-left:0;border-bottom:0}.c3{bottom:-6px;left:-6px;border-right:0;border-top:0}.c4{bottom:-6px;right:-6px;border-left:0;border-top:0}
+.case small{font:8px "Press Start 2P",monospace;color:#7ec8ff;letter-spacing:2px}.case b{display:block;font:18px "Press Start 2P",monospace;margin:10px 0 6px;color:#fff;letter-spacing:2px}.case p{margin:0 0 12px;font-size:12px;color:#9aa6c4}.case #start{margin:0}
+.ranks,.soon{width:100%;margin:18px 0 0;text-align:center}.ranks small{font:8px "Press Start 2P",monospace;color:#8d929c;letter-spacing:2px}.soon>small{font:8px "Press Start 2P",monospace;color:#ffc83d;letter-spacing:2px}
+.ranks>div{display:flex;justify-content:space-between;margin-top:10px}.ranks span{display:flex;flex-direction:column;align-items:center;gap:5px;width:16%}.ranks b{font:700 8px system-ui;letter-spacing:.5px}.ranks i{font:normal 8px "Press Start 2P",monospace;color:#c8cdd6}
+.sg3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.sc{background:rgba(10,12,20,.78);border:2px dashed #2a3046;border-radius:10px;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:8px}.sc img{width:22px;height:22px;image-rendering:pixelated}.sc em{font:normal 7px "Press Start 2P",monospace;color:#8d929c;letter-spacing:1px}
+.bl{filter:blur(5px);opacity:.8;user-select:none;pointer-events:none;font:700 12px system-ui;color:#c8cdd6;display:block}#tg button em{font:normal 7px "Press Start 2P",monospace;color:#ffc83d;letter-spacing:1px}
+.dym:empty{display:none}.dym{border:2px solid #7ec8ff;border-radius:12px;padding:8px 10px;margin:0 0 8px;background:rgba(10,20,40,.9);text-align:center;font-size:14px;color:#c8cdd6}.dym b{color:#9fe3ff}.dym small{display:block;font:7px "Press Start 2P",monospace;color:#8d929c;margin-top:6px;letter-spacing:1px}
+#hp{position:fixed;inset:0;max-width:30rem;margin:auto;z-index:6;display:none;overflow:auto;background:#06070d;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 40px;box-sizing:border-box;text-align:left;color:#b8bfd8}
+#hp .hh{font:19px/1.6 "Press Start 2P",monospace;color:#fff;margin:20px 0 12px;text-shadow:3px 3px 0 #1a4aa8}#hp .hh span{color:#c8cdd6}#hp .lead{font-size:18px;line-height:1.55;color:#d8def0;margin:0 0 6px}
+#hp h3{font:12px/1.8 "Press Start 2P",monospace;color:#ffc83d;letter-spacing:1px;margin:32px 0 10px}#hp p{font-size:16px;line-height:1.65;margin:0 0 12px}#hp b{color:#fff}#hp em{color:#c8cdd6}
+.eg{border-left:3px solid #3a4560;padding:8px 12px;margin:10px 0 14px;background:#0b0e18;border-radius:0 8px 8px 0;font-size:15px;color:#d8def0}.eg small{display:block;font:7px "Press Start 2P",monospace;color:#7ec8ff;margin-bottom:6px;letter-spacing:1px}
+#hp .tr{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed #2a3046}#hp .tr span{flex:1}#hp .tr b{display:block;color:var(--c);font-size:15px}#hp .tr i{font-style:normal;font-size:13px;color:#9aa6c4}#hp .tr strong{font:13px "Press Start 2P",monospace;color:var(--c)}
+#hp ul{padding-left:20px;margin:0 0 16px}#hp li{margin:0 0 10px;font-size:16px;line-height:1.55}
+.go{margin-top:24px;background:#c8cdd6;color:#0b0d12;border:0;border-bottom:6px solid #7e8799;border-radius:14px;font:13px/1.6 "Press Start 2P",monospace;letter-spacing:2px;padding:22px 10px}
+canvas,img{image-rendering:pixelated}.tt{color:#fff;font-size:14px;text-decoration:none;border-bottom:2px solid #c8cdd6}</style></head><body>
+<div id="sc"></div>
+<aside id="dr" aria-label="Menu"><h1 class="pf" style="font-size:16px;margin:0 0 6px">COWL</h1>
+<button class="g" id="x">Close ✕</button><button class="g" id="snd">Sound: On</button>
+<div id="tg"></div>
+<p class="m" id="sx"></p>
+<details id="dsp"><summary>Support</summary><button id="bug" class="g">Report a bug</button><button id="rq" class="g">Report a question</button><button id="cp" class="g">Copy support email</button><p class="m" id="cpm"></p></details>
+
+<p class="m">COWL is an unofficial fan-made game, not affiliated with or endorsed by any publisher.</p></aside>
+<div id="home"><canvas id="hc" width="270" height="570"></canvas><div class="hi">
+<div class="hr"><button class="chip" id="hm" aria-label="Menu">≡</button><button id="hv" aria-label="Choose hero"><canvas id="hvc"></canvas>HEROES</button></div>
+<div class="logo"><canvas id="lg" width="34" height="31"></canvas><canvas id="wm" width="39" height="18"></canvas><p>Daily DC trivia · the rarest answer wins</p></div>
+<div class="case"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i><small>CASE FILE · TODAY’S MISSION</small><b>THE DAILY SEVEN</b><p id="hpl"></p><button id="start">START DESCENT ▼</button></div>
+<div class="ranks"><small>THE SIX RANKS</small><div id="rk"></div></div>
+<div class="soon"><small>MORE MODES · COMING SOON</small><div class="sg3"><div class="sc"><img alt=""><span class="bl">Xxxxxxxx</span><em>SOON</em></div><div class="sc"><img alt=""><span class="bl">Xxxxxxx</span><em>SOON</em></div><div class="sc"><img alt=""><span class="bl">Xxxxxxxxx</span><em>SOON</em></div></div></div>
+<div class="lks"><button id="hhp">How to play</button><button id="hst">Logbook</button><a class="tt" href="https://www.tiktok.com/@playcowl" target="_blank" rel="noopener">TikTok @playcowl</a></div>
+<p class="ft">Unofficial fan game, not affiliated with any publisher.</p></div></div>
+<div id="sel"><div class="sh"><button class="chip" id="sb" aria-label="Back">‹</button><h2>CHOOSE YOUR HERO</h2></div><p class="m">Free for everyone. Tap one to fly as them.</p><div id="fg"></div><div id="fi"></div></div>
+<div id="st"><canvas id="c" width="270" height="570" aria-label="Pixel-art skydiver descending"></canvas>
+<div id="hud"><div class="g1"><button class="mb" id="hmb" aria-label="Menu">≡</button><div class="hl"><small>DEPTH</small><b id="hd">0m</b></div></div><div class="hp"><div id="pp2"></div><small id="hq"></small></div><div class="hl r"><small>SCORE</small><b id="hs">0</b></div></div>
+<div id="en"></div><div id="qo"><div class="qm" id="qm"></div><div class="qt" id="qt"></div><div id="tb"><div id="tf"></div></div><div id="qa"></div><div id="sec"></div></div></div>
+<main><div id="p"></div></main><div id="hp"></div><div id="lb"></div>
+
+<script>
+const SUPPORT='cowlgamesupport@gmail.com',TL=20;
+const T=[["Bystander",0,"#5A5F6B"],["Civilian",10,"#C8CDD6"],["Sidekick",30,"#4CAF6A"],["Vigilante",60,"#3D8BFF"],["Legend",85,"#9B5CFF"],["Myth",100,"#FFC83D"]];
+const BM=["..XXX..|..X..X.|....X..|...X...|...X...|.......|...X...","XXXXXXX|XX.X.XX|XXXXXXX|.XXXXX.|.......|.......|.......","XXXXXXX|XX.X.XX|XXXXXXX|.XXXXX.|XX...XX|X.....X|.......","..XXX..|.XXXXX.|XX.X.XX|XXXXXXX|XXXXXXX|.X...X.|.......","...X...|...X...|XXXXXXX|.XXXXX.|..XXX..|.XX.XX.|.X...X.","X..X..X|XX.X.XX|XXXXXXX|XXXXXXX|.XXXXX.|.......|......."];
+const ico=i=>{const k=document.createElement('canvas');k.width=k.height=7;const g=k.getContext('2d');g.fillStyle=T[i][2];BM[i].split('|').forEach((r,y)=>[...r].forEach((c,xx)=>c=='X'&&g.fillRect(xx,y,1,1)));return k.toDataURL()};
+const MSG=[["Not every day is a heroic one.","The city needed a hero. It got you.","Perhaps trivia isn’t your superpower.","Even legends have their off days."],["Every hero has to start somewhere.","You’ve taken your first step.","The journey begins here.","A little knowledge goes a long way."],["Every great hero needs a sidekick.","You’re starting to make a name for yourself.","Not quite the main event, but getting there.","The city’s beginning to recognise you."],["You know your way around the shadows.","The streets are safer with you around.","You’re becoming a force to be reckoned with.","Your reputation is growing."],["Your knowledge belongs in the history books.","Legends are not born. They’re remembered.","Few can stand among the greats.","Your name echoes through the universe."],["Beyond legendary. Almost unbelievable.","Some knowledge cannot be taught.","A name whispered across universes.","You are in a league of your own.","The impossible has become reality."]];
+const E=[["Crystalis","#2b1650","#d4623a","#9fe3ff"],["The Maw","#1a0f3a","#07040f","#9b5cff"],["Orbit Station","#02040c","#0b2a5a","#c8cdd6"],["Frostspire","#0b1b3a","#173f66","#9fe3ff"],["Deepreach","#0a6a7a","#021520","#2fe0c0"],["Skyline","#2a2060","#e0607a","#ffc83d"],["Nightfall City","#1a1218","#05060a","#6f86a8"]];
+// QUESTION BANK. Tiers 1-5 (Civilian..Myth): "," splits answers, "|" splits aliases. Tiers are the author’s judgement of how common each answer is, not player data.
+const q=(c,t,...a)=>({c,t,a});
+const Q=[
+q('Teams','Name a member of the Justice League','superman|clark kent|kal el,batman|bruce wayne,wonder woman|diana prince','flash|barry allen,aquaman|arthur curry,green lantern|hal jordan,cyborg|victor stone','martian manhunter|jonn jonzz,green arrow|oliver queen,black canary|dinah lance,shazam|billy batson,hawkgirl|shiera hall,supergirl,wally west,john stewart,guy gardner,mera','zatanna,plastic man,firestorm,vixen,vibe,booster gold,blue beetle,atom|ray palmer,elongated man,hawkman|carter hall,kyle rayner,jessica cruz,batwoman,huntress,nightwing,starfire,big barda,mister miracle,steel|john henry irons,doctor fate,black lightning,captain atom,simon baz,kilowog,aztek,animal man,maxima,metamorpho,power girl,red tornado,ice,fire,tomorrow woman,gypsy'),
+q('Villains','Name a Batman villain','joker','harley quinn,penguin|oswald cobblepot,riddler|edward nygma,two face|harvey dent,catwoman|selina kyle,poison ivy|pamela isley,scarecrow|jonathan crane','bane,mr freeze|victor fries,ras al ghul,killer croc,clayface,mad hatter,hush|thomas elliot,black mask|roman sionis,firefly,man bat,killer moth,talia al ghul,deathstroke,hugo strange,victor zsasz|zsasz,ventriloquist|scarface,calendar man,professor pyg,maxie zeus,solomon grundy,owlman,anarky,court of owls','ratcatcher,egghead,kite man,condiment king,great white shark,copperhead,cluemaster,duela dent,mad monk,dollmaker,lady shiva,magpie,mr bloom,electrocutioner,film freak,humpty dumpty,nocturna,cavalier,crazy quilt,dr phosphorus,blockbuster,clock king,amygdala,white rabbit,tweedledum,tweedledee'),
+q('Heroes','Name a Green Lantern','hal jordan','john stewart,guy gardner,kyle rayner,jessica cruz','alan scott,sinestro,simon baz,kilowog,abin sur,arisia,katma tui,tomar re','mogo,chp,jo mullein,salaak,laira,soranik natu,ganthet,hannu,jade,rot lop fan,boodikka,ke haan,ranx,sodam yat,saint walker,tomar tu'),
+q('Powers','Name a speedster','barry allen|flash','wally west|kid flash,jay garrick,reverse flash|eobard thawne','bart allen|impulse,jesse quick,max mercury,zoom|hunter zolomon,iris west,jenni ognats|xs,avery ho,godspeed|august heart,savitar','johnny quick,jessie chambers,wallace west,irey west,jai west,turbo,inertia,black flash,rival,walter west'),
+q('Teams','Name a Teen Titan','robin|dick grayson,starfire,raven,beast boy|garfield logan,cyborg|victor stone','nightwing,kid flash|wally west,wonder girl|donna troy,aqualad,superboy|conner kent,terra','speedy|roy harper,jericho,bumblebee,lilith,arsenal,red robin|tim drake,miss martian,blue beetle|jaime reyes,static,impulse|bart allen,ravager|rose wilson,damian wayne','hawk,dove,red star,gnarrk,mal duncan,herald,kole,argent,omen,golden eagle,pantha,mento,cassie sandsmark,secret,risk,thunder,lightning,bushido,flamebird|bette kane'),
+q('Teams','Name a Suicide Squad member','harley quinn,deadshot|floyd lawton,amanda waller','captain boomerang|digger harkness,killer croc,rick flag,peacemaker|christopher smith,king shark','bronze tiger,katana,el diablo,polka dot man,ratcatcher|ratcatcher 2,enchantress,savant,slipknot,blackguard,javelin,weasel,bloodsport|robert dubois,doctor light|dr light','plastique,count vertigo,nightshade,mongal,vixen,black spider,bolt,cheshire,copperhead,duchess,knockout,major disaster,punch and jewelee,thinker,vigilante,john economos,harcourt,nemesis'),
+q('Villains','Name a Superman villain','lex luthor','general zod|zod,brainiac,doomsday,darkseid','bizarro,metallo,parasite,toyman,mongul,livewire,silver banshee,mr mxyzptlk|mxyzptlk,ultraman,superboy prime,cyborg superman|hank henshaw,non,ursa,faora,titano,solomon grundy','terra man,atomic skull,prankster,kryptonite man,rampage,conduit,jax ur,neutron,massacre,imperiex,manchester black,tempus,dru zod,mongul jr'),
+q('Locations','Name a fictional DC city or world','gotham|gotham city,metropolis,themyscira','central city,atlantis,krypton,star city,smallville','bludhaven,coast city,keystone city,kahndaq,hub city,fawcett city,opal city,midway city,oa,apokolips,new genesis,thanagar,rann,daxam,tamaran,gorilla city,fortress of solitude,watchtower,hall of justice,phantom zone,bialya,qurac,markovia,santa prisca','new carthage,ivy town,blue valley,happy harbor,korugar,warworld,mogo,earth 2,earth 3,wayne manor,batcave,arkham asylum,blackgate'),
+q('Films','Name a live-action DC film','the dark knight,man of steel,batman 1989|batman,joker,the batman,wonder woman,aquaman,superman,batman begins,the dark knight rises','justice league,suicide squad,batman v superman|batman vs superman,shazam,birds of prey,wonder woman 1984,black adam,the flash,blue beetle,aquaman and the lost kingdom,shazam fury of the gods,joker folie a deux,clayface,supergirl,zack snyders justice league|snyder cut','batman returns,batman forever,batman and robin,superman ii|superman 2,superman iii|superman 3,superman iv|superman 4,superman returns,green lantern,catwoman,constantine,watchmen,v for vendetta,jonah hex,steel,swamp thing,the return of swamp thing','red,red 2,the losers,road to perdition,a history of violence,batman 1966|batman the movie'),
+q('Heroes','Name an ally of Batman','alfred pennyworth|alfred,robin|dick grayson,batgirl|barbara gordon','commissioner gordon|jim gordon,nightwing,catwoman|selina kyle,red hood|jason todd,red robin|tim drake,damian wayne,lucius fox,superman|clark kent,wonder woman|diana prince','harvey bullock,renee montoya,huntress|helena bertinelli|helena wayne,batwoman|kate kane,spoiler|stephanie brown,orphan|cassandra cain|black bat,azrael|jean paul valley|michael lane,vicki vale,oracle,green arrow|oliver queen,zatanna,black canary|dinah lance,plastic man,the question|vic sage,ace the bat hound|ace,bat mite,talia al ghul,terry mcginnis|batman beyond,deadman|boston brand,katana|tatsu yamashiro,wildcat|ted grant,blue beetle|ted kord,arsenal|roy harper,man bat|kirk langstrom,etrigan|jason blood,rachel dawes,harvey dent','duke thomas|signal,luke fox|batwing,harper row|bluebird,julia pennyworth,basil karlo,jack ryder|creeper,rory regan|ragman,wendy harris|proxy,catgirl|kitrina falcone,lynx,bette kane|flamebird|hawkfire,tiffany fox,gavin king|orpheus,cyril sheldrake|knight,beryl hutchinson|squire,nightrunner|bilal asselah,el gaucho|santiago vargas,the hood|george cross,dark ranger|johnny riley,david zavimbe,calvin rose|talon,jiro osamu|batman of japan,freight train,looker,halo,metamorpho,catman|thomas blake,jason bard,crispus allen,sasha bordeaux,onyx|onyx adams,hiro okamura|toyman,richard dragon,nemesis|tom tresser,connor hawke,alan scott,paul kirk|manhunter,mark shaw,kate spencer,cheyenne freemont,dean hunter|nimrod,holly robinson,harold allnut|harold,julie madison,leslie thompkins,julia remarque,simon dark,bat cow'),
+q('Villains','Name a Wonder Woman villain','ares,cheetah|barbara minerva','circe,giganta,doctor psycho|dr psycho,maxwell lord,doctor poison|dr poison,silver swan','veronica cale,medusa,baron blitzkrieg,genocide,hades,deimos,phobos,eris,decay,dr cyber|doctor cyber,duke of deception,grail','paula von gunther,angle man,zara'),
+q('Heroes','Name a Robin','dick grayson,damian wayne','jason todd,tim drake','stephanie brown,carrie kelley','duke thomas,helena wayne'),
+q('Villains','Name a Flash villain','reverse flash|eobard thawne,captain cold|leonard snart','heat wave|mick rory,mirror master|sam scudder,captain boomerang|digger harkness,gorilla grodd|grodd,weather wizard|mark mardon,zoom|hunter zolomon,trickster|axel walker,the top','pied piper|hartley rathaway,abra kadabra,the thinker|thinker,savitar,godspeed,cicada,golden glider,rag doll,peek a boo,fiddler,blacksmith,girder','cobalt blue,kid zoom,tar pit,turtle,mist,the shade,vandal savage,rainbow raider,magenta,plunder,doctor alchemy|dr alchemy'),
+q('Powers','Name a Lantern Corps colour','green,red,yellow,blue','violet|star sapphire,indigo','orange,white,black'),
+q('Teams','Name a Kryptonian','superman|kal el|clark kent,supergirl|kara zor el','general zod|zod,jor el,lara lor van|lara,krypto,superboy|conner kent','faora,ursa,non,zor el,jax ur,alura,kru el,power girl|kara zor l,astra,dru zod','mon el'),
+q('Films','Name an actor who has played Batman','christian bale,robert pattinson,michael keaton,ben affleck,adam west','val kilmer,george clooney,kevin conroy,will arnett,lewis wilson,robert lowery','david mazouz,iain glen,jensen ackles,peter weller,diedrich bader,rino romano,bruce greenwood,jason o mara','roger craig smith'),
+q('Films','Name an actor who has played the Joker','heath ledger,joaquin phoenix,jack nicholson','jared leto,mark hamill,cesar romero','cameron monaghan,barry keoghan,zach galifianakis,john dimaggio,troy baker,kevin michael richardson,jeff bennett','michael emerson'),
+q('Films','Name an actor who has played Superman','christopher reeve,henry cavill,david corenswet','brandon routh,tom welling,tyler hoechlin,dean cain','george reeves,kirk alyn,john haymes newton,gerard christopher,tim daly,bud collyer,george newbern,matt bomer'),
+q('Teams','Name a Justice Society member','green lantern|alan scott,flash|jay garrick','hawkman|carter hall,doctor fate|kent nelson,wonder woman,atom|al pratt,sandman|wesley dodds,hourman|rex tyler','starman|ted knight,mister terrific|terry sloane,johnny thunder,wildcat|ted grant,stargirl|courtney whitmore,power girl,spectre,jakeem thunder,obsidian,atom smasher|al rothstein','liberty belle,doctor mid nite|dr mid nite,black canary,hawkgirl|kendra saunders,cyclone|maxine hunkel'),
+q('Screen','Name a DC animated series','batman the animated series|batman tas,superman the animated series,teen titans,young justice,justice league','justice league unlimited|jlu,static shock,batman beyond,the batman,teen titans go,super friends|superfriends','legion of super heroes,brave and the bold|batman the brave and the bold,harley quinn,green lantern the animated series,justice league action,dc super hero girls,the new batman adventures','beware the batman,gotham girls,krypto the superdog,my adventures with superman,creature commandos'),
+q('Locations','Name a Gotham location','arkham asylum|arkham,wayne manor|batcave,gcpd|gotham city police department','crime alley,wayne tower,ace chemicals,iceberg lounge,blackgate prison|blackgate,the narrows','park row,monarch theatre,amusement mile,old gotham,robinson park,diamond district,miller harbor,burnley,wayne enterprises,gotham city hall|city hall,gotham general hospital,gotham harbor,the bowery,east end,otisburg','tricorner yard')];
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/-/g,' ').replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim().replace(/^the /,'');
+const ttl=s=>s.replace(/\b\w/g,c=>c.toUpperCase());
+let DD,INF=0;const EZ=['Justice League','Batman villain','Superman villain','a Robin','played the Joker','played Batman','played Superman','Gotham location'],HD=['Justice Society','animated series','Suicide Squad','Wonder Woman villain'];
+const XA={"Name a member of the Justice League": "rocket red,l ron,jade,obsidian", "Name a Batman villain": "carmine falcone,sal maroni,joe chill,spellbinder,signalman,tony zucco,rupert thorne,lew moxon,zodiac master", "Name a Green Lantern": "g nort,medphyll,xax", "Name a speedster": "professor zoom", "Name a Teen Titan": "danny chase,kid devil,changeling,solstice,aquagirl,tempest", "Name a Suicide Squad member": "killer frost,black manta", "Name a Superman villain": "ruin", "Name a fictional DC city or world": "kandor,star labs,belle reve,iron heights,strykers island,daily planet,lexcorp tower,cadmus,new krypton", "Name a live-action DC film": "superman 1978|superman the movie", "Name a Wonder Woman villain": "minotaur,hercules,tezcatlipoca", "Name a Flash villain": "chillblaine,sand demon,bloodwork", "Name an actor who has played Batman": "olan soule", "Name a Justice Society member": "citizen steel,jade,lightning", "Name a Gotham location": "gotham cathedral,gotham university,gotham gazette,gotham central,gotham zoo,sprang bridge"};Q.forEach(z=>{const x2=XA[z.t];if(!x2)return;const have=new Set();z.a.forEach(g=>g.split(',').forEach(e=>e.split('|').forEach(a=>have.add(norm(a)))));const add=x2.split(',').filter(e=>!e.split('|').some(a=>have.has(norm(a))));if(add.length)z.a[z.a.length-1]+=','+add.join(',')});
+const MY={"member of the Justice League": "gypsy", "Batman villain": "amygdala", "Green Lantern": "rot lop fan", "speedster": "walter west", "Teen Titan": "gnarrk", "Suicide Squad": "punch and jewelee", "Superman villain": "terra man", "city or world": "ivy town", "DC film": "road to perdition", "ally of Batman": "harold allnut", "Wonder Woman villain": "angle man", "a Robin": "helena wayne", "Flash villain": "tar pit", "Lantern Corps": "white", "Kryptonian": "kru el", "played Batman": "roger craig smith", "played the Joker": "michael emerson", "played Superman": "john haymes newton", "Justice Society": "cyclone", "animated series": "gotham girls", "Gotham location": "tricorner yard"};
+Q.forEach(z=>{z.df=EZ.some(m=>z.t.includes(m))?0:HD.some(m=>z.t.includes(m))?2:1;const k=Object.keys(MY).find(m=>z.t.includes(m));z.my=MY[k]});
+// EXTRA QUESTIONS: difficulty~category~question~answers (";" splits tiers 1-4)~Myth answer
+`0~Heroes~Name a member of the Bat-Family~batman|bruce wayne,robin|dick grayson,batgirl|barbara gordon,alfred|alfred pennyworth;nightwing,red hood|jason todd,tim drake|red robin,damian wayne,catwoman|selina kyle;batwoman|kate kane,oracle,cassandra cain|orphan|black bat,stephanie brown|spoiler,huntress|helena bertinelli;duke thomas|signal,luke fox|batwing,azrael|jean paul valley,harper row|bluebird,ace the bat hound|ace~julia pennyworth
+0~Villains~Name an inmate of Arkham Asylum~joker,harley quinn,two face|harvey dent,riddler|edward nygma;scarecrow|jonathan crane,poison ivy|pamela isley,penguin|oswald cobblepot,killer croc,bane;mr freeze|victor fries,clayface,mad hatter|jervis tetch,victor zsasz|zsasz;ventriloquist,calendar man,professor pyg,maxie zeus,firefly,man bat|kirk langstrom,black mask,clock king~humpty dumpty
+0~Heroes~Name a hero who can fly~superman,wonder woman,green lantern;supergirl,shazam,martian manhunter,hawkman,hawkgirl;starfire,raven,power girl,superboy,firestorm;booster gold,captain atom,doctor fate,big barda,mister miracle,stargirl,zatanna,red tornado,negative man~dawnstar
+0~Heroes~Name a hero with no superpowers~batman,robin;batgirl,green arrow,nightwing;red hood,black canary,huntress,blue beetle|ted kord,batwoman;wildcat|ted grant,question|vic sage,mister terrific|michael holt,arsenal|roy harper,katana,speedy;sandman|wesley dodds,manhunter|kate spencer,crimson avenger,vigilante~mr america
+0~Heroes~Name a hero who wears a cape~superman,batman;supergirl,robin,shazam,batgirl;martian manhunter,superboy prime,power girl,raven;doctor fate,mister miracle,batwoman,black adam,spectre,alan scott;booster gold,huntress,mary marvel,cyborg superman~captain marvel jr|shazam jr
+0~Villains~Name a member of the Legion of Doom~lex luthor,joker;sinestro,cheetah,gorilla grodd|grodd,black manta,brainiac;bizarro,captain cold,solomon grundy,scarecrow,riddler,black adam;giganta~toyman
+0~Powers~Name a superpower Superman has~flight|flying,super strength|strength,heat vision|laser eyes;x ray vision,super speed|speed,freeze breath|ice breath,invulnerability;super hearing,telescopic vision,super breath;microscopic vision,healing|healing factor,longevity~super ventriloquism|ventriloquism
+0~Objects~Name one of Batman's gadgets~batarang,batmobile,utility belt;grappling hook|grapple gun|batclaw,smoke bomb|smoke pellets,batwing|batplane;batcomputer,batcycle|batpod,explosive gel,bat tracer|tracker,cryptographic sequencer;rebreather,freeze grenade,emp,batboat,bat signal~shark repellent|bat shark repellent|shark repellent bat spray
+0~Objects~Name one of Batman's vehicles~batmobile,batwing,batcycle;batboat,batplane,batpod,tumbler;batcopter,batsub,bat glider~whirly bat|whirlybat
+0~Objects~Name a famous weapon or tool used by a DC hero~lasso of truth|lasso,batarang,power ring|ring;trident,shield,mace,bow and arrow|bow;bracelets|bracelets of submission,escrima sticks,sword,bo staff;mother box,nth metal mace,cosmic staff,t spheres,soultaker~legion flight ring
+0~Teams~Name a founding member of the Justice League in any version~superman,batman,wonder woman;flash|barry allen,green lantern|hal jordan,aquaman;martian manhunter|jonn jonzz,cyborg|victor stone~black canary|dinah lance
+0~Films~Name a villain in a live-action Batman film~joker,penguin,riddler,two face;catwoman,bane,scarecrow,mr freeze,ras al ghul;poison ivy,talia al ghul,carmine falcone|falcone;max shreck,victor zsasz,sal maroni~joe chill
+0~Heroes~Name a female DC hero~wonder woman,supergirl,batgirl;black canary,hawkgirl,starfire,raven,zatanna,catwoman;huntress,batwoman,power girl,vixen,stargirl,donna troy;mera,big barda,jessica cruz,miss martian,spoiler,mary marvel;fire,ice,katana,dawnstar,jade~liberty belle
+0~Villains~Name a female DC villain~harley quinn,poison ivy,catwoman;cheetah,talia al ghul,giganta;circe,killer frost,silver banshee,livewire,star sapphire;lady shiva,cheshire,granny goodness,amanda waller,mad harriet;copperhead,magpie,punchline~queen clea
+0~Heroes~Name a DC hero with an animal in their name~batman;hawkman,hawkgirl,catwoman,beast boy,black canary;blue beetle,robin,wildcat;hawk,dove,animal man,black bat,bluebird~vixen
+0~Heroes~Name a DC hero with a colour in their name~green lantern,green arrow;blue beetle,red hood,black canary;red tornado,black lightning,booster gold,red robin;red arrow,golden eagle,black bat,red star,silver sorceress~crimson fox
+0~Pets~Name an animal companion from DC comics~krypto,ace the bat hound|ace;streaky,bat cow,comet;jumpa,beppo,titus,alfred the cat;dex starr,bud and lou,topo,storm~rex the wonder dog
+0~Locations~Name a place in Metropolis~daily planet;lexcorp|lexcorp tower,star labs,suicide slum;centennial park,ace o clubs,strykers island;metropolis university,new troy,superman museum~hobs bay
+0~Characters~Name someone who works at the Daily Planet~clark kent,lois lane;jimmy olsen,perry white;cat grant,steve lombard;lana lang~ron troupe
+0~Characters~Name one of Superman's friends or family~lois lane,supergirl,ma kent|martha kent;pa kent|jonathan kent,jimmy olsen,krypto,batman;perry white,lana lang,jor el,superboy,jon kent;lara,pete ross,steel,bibbo~chris kent
+1~Characters~Name a love interest of Bruce Wayne~catwoman|selina kyle,talia al ghul,vicki vale;rachel dawes,julie madison,silver st cloud,wonder woman;andrea beaumont,vesper fairchild,sasha bordeaux,poison ivy;shondra kinsolving,natalia knight~linda page
+1~Characters~Name one of Superman's love interests~lois lane;lana lang,wonder woman;lori lemaris,cat grant,maxima;sally selwyn~lyla lerrol
+1~Villains~Name an enemy of Aquaman~black manta,ocean master|orm;the fisherman|fisherman,trench;scavenger,charybdis,dead king,black jack;nereus,murk~captain demo
+1~Villains~Name an enemy of Green Arrow~merlyn|malcolm merlyn,deathstroke;count vertigo,komodo,brick|danny brickwell;onomatopoeia,clock king,cupid,shado;china white,richard dragon,red dart~bull's eye
+1~Villains~Name an enemy of Green Lantern~sinestro,parallax;atrocitus,black hand,star sapphire,hector hammond;krona,larfleeze,nekron,manhunters;dr polaris,shark,tattooed man,goldface~sonar
+1~Villains~Name an enemy of Shazam~black adam;doctor sivana|dr sivana,mister mind|mr mind;seven deadly sins,captain nazi,ibac,sabbac;king kull,mr atom~aunt minerva
+1~Villains~Name an enemy of the Teen Titans~deathstroke|slade,trigon;brother blood,blackfire;doctor light|dr light,psimon,mammoth,gizmo,jinx;shimmer,cinderblock,plasmus,overload,brain,monsieur mallah~mad mod
+1~Villains~Name an enemy of the Justice League~darkseid,lex luthor,brainiac;starro,despero,amazo,steppenwolf;prometheus,professor ivo,doctor destiny,felix faust,anti monitor;queen of fables,kanjar ro,the key,mageddon~xotar
+1~Villains~Name one of Darkseid's servants or allies~steppenwolf,desaad;granny goodness,kalibak,female furies;glorious godfrey,parademons,lashina,stompa,mad harriet;bernadeth,doctor bedlam,mantis,kanto,virman vundabar~gilotina
+1~Villains~Name a member of the League of Assassins~ras al ghul,talia al ghul;lady shiva,cheshire;david cain,cassandra cain,bane,merlyn;ubu,shrike,bronze tiger~whisper a daire
+1~Villains~Name a member of the Sinestro Corps~sinestro;arkillo,parallax,amon sur,cyborg superman;kryb,romat ru,despotellis,soranik natu~karu sil
+1~Characters~Name a member of the Green Lantern Corps who is not from Earth~kilowog,sinestro;tomar re,abin sur,mogo,arisia;katma tui,salaak,chp,ganthet;boodikka,ke haan,sodam yat,rot lop fan,soranik natu~leezle pon
+1~Characters~Name a Guardian or cosmic being from DC~ganthet,anti monitor,monitor;spectre,sayd;phantom stranger,pariah,lucifer,presence;perpetua,mandrakk~appa ali apsa
+1~Characters~Name one of the New Gods~darkseid,orion;highfather,big barda,mister miracle,steppenwolf;metron,lightray,kalibak,desaad,granny goodness;forager,black racer,bekka,takion~fastbak
+1~Characters~Name one of the Endless from The Sandman~dream|morpheus,death;desire,despair,delirium|delight;destiny~destruction
+1~Characters~Name a character from The Sandman comics~morpheus|dream,death;lucienne,matthew,corinthian,lucifer;hob gadling,john dee,rose walker,desire,despair;mervyn pumpkinhead,fiddlers green,cain,abel,nuala~prez rickard
+1~Magic~Name a DC magic user~zatanna,constantine|john constantine,doctor fate;shazam,raven,circe,felix faust;deadman,etrigan,enchantress,madame xanadu;zatara,tannarak,blue devil,klarion,black alice,nabu~sargon|sargon the sorcerer
+1~Teams~Name a member of Justice League Dark~zatanna,constantine|john constantine;deadman,swamp thing,etrigan;madame xanadu,shade the changing man,detective chimp,man bat;frankenstein,andrew bennett,nightmare nurse,blue devil~mindwarp
+1~Teams~Name a member of the Doom Patrol~robotman|cliff steele,negative man|larry trainor,elasti girl|rita farr;cyborg,crazy jane,chief|niles caulder,beast boy;mento,danny the street,flex mentallo;bumblebee,dorothy spinner,coagula~tempest|joshua clay
+1~Teams~Name a member of the Birds of Prey~black canary,huntress,oracle|barbara gordon;lady blackhawk,renee montoya,cassandra cain,harley quinn;big barda,starling,katana,manhunter,hawk,dove,poison ivy~gypsy
+1~Teams~Name a member of Young Justice~robin|tim drake,superboy|conner kent,impulse|bart allen;wonder girl|cassie sandsmark,miss martian,aqualad|kaldur,artemis;arrowette,secret,rocket,zatanna,amethyst;slo bo,teen lantern~empress
+1~Teams~Name a member of the Legion of Super-Heroes~superboy,saturn girl,cosmic boy,lightning lad;brainiac 5,chameleon boy,triplicate girl,phantom girl,ultra boy,mon el;dawnstar,wildfire,shadow lass,colossal boy,star boy,dream girl,sun boy,element lad,timber wolf;bouncing boy,matter eater lad,shrinking violet,blok,quislet,tyroc~arm fall off boy
+1~Teams~Name a member of the Outsiders~black lightning,katana,metamorpho;geo force,halo,batman;looker,grace choi,thunder,arsenal;anissa pierce,signal,duke thomas,indigo~atomic knight
+1~Teams~Name a member of the Watchmen or their predecessors the Minutemen~rorschach,doctor manhattan|dr manhattan;ozymandias,nite owl,silk spectre,comedian;hooded justice,captain metropolis,mothman,dollar bill~silhouette
+1~Powers~Name a DC character who can stretch or change shape~plastic man,martian manhunter;clayface,elongated man,beast boy,metamorpho;offspring,chameleon boy,miss martian~jimmy olsen|elastic lad
+1~Powers~Name a DC character who uses fire powers~firestorm,fire|beatriz da costa;firefly,heat wave,starfire;apollo,sun boy,el diablo;scorch,flamebird,brimstone~firebrand
+1~Powers~Name a DC character who uses ice or cold powers~mr freeze,captain cold,ice;killer frost;icicle,polar boy,minister blizzard~snowman
+1~Powers~Name a DC character who can control or live in water~aquaman,mera;aqualad,ocean master,tempest;dolphin,lorena marquez|aquagirl,siren~water witch|tula
+1~Powers~Name a DC telepath~martian manhunter,miss martian;raven,saturn girl,gorilla grodd;maxwell lord,hector hammond,psimon;psycho pirate,doctor psycho,brainwave~mento
+1~Powers~Name a DC character who can shrink or grow~ray palmer|atom,giganta;ryan choi,shrinking violet,colossal boy,atom smasher;doll man~doll girl
+1~Powers~Name a DC archer~green arrow|oliver queen;speedy|roy harper,merlyn,artemis;connor hawke,arrowette,emiko queen;shado,spider~miss arrowette
+1~Characters~Name a DC scientist~lex luthor,barry allen;mr freeze,doctor sivana,ray palmer,professor ivo;t o morrow,will magnus,niles caulder,silas stone,kirk langstrom;hugo strange,jonathan crane,michael holt,victor fries,pamela isley~emil hamilton
+1~Characters~Name a DC police officer or detective~commissioner gordon|jim gordon,harvey bullock;renee montoya,barry allen,maggie sawyer;crispus allen,joe west,eddie thawne,detective chimp;sarah essen,marcus driver,josie mac~slam bradley
+1~Characters~Name a DC character who has died and come back~superman,jason todd;batman,barry allen,green arrow;hal jordan,donna troy,damian wayne,wonder woman;bart allen,conner kent,martian manhunter~ice
+1~Characters~Name a parent of a DC hero~martha wayne,thomas wayne,martha kent,jonathan kent;jor el,lara,hippolyta,james gordon;nora allen,henry allen,tom curry,atlanna,trigon,silas stone;john grayson,mary grayson,david cain,jack drake~crystal brown
+1~Characters~Name a child of a DC hero or villain~damian wayne,jon kent;supergirl,raven,artemis;irey west,jai west,lian harper,cassandra cain;rose wilson,talia al ghul,jade,obsidian;lizzie prince,jakeem thunder~mar i grayson|nightstar
+1~Characters~Name a butler, sidekick or assistant in DC comics~alfred,jimmy olsen,robin;kid flash,speedy,wonder girl,aqualad;stripesy,doiby dickles,pieface|thomas kalmaku;woozy winks,etta candy,snapper carr~wing
+1~Characters~Name a character from Wonder Woman's world~hippolyta,steve trevor,antiope;etta candy,donna troy,nubia,artemis;ares,zeus,hera;philippus,io,julia kapatelis~vanessa kapatelis
+1~Characters~Name a Greek god or goddess who appears in DC comics~zeus,ares,hera;athena,aphrodite,artemis,hermes,apollo;hades,poseidon,demeter,hephaestus,hestia;eris,dionysus~persephone
+1~Characters~Name an ally of the Flash~iris west,wally west;cisco ramon,caitlin snow,joe west,jay garrick;bart allen,linda park,max mercury,jesse quick;avery ho,patty spivot~chunk
+1~Characters~Name one of Aquaman's friends or family~mera,aqualad;atlanna,tom curry,dolphin,aquagirl;vulko,koryak,arthur jr;topo,tula,storm~quisp
+1~Characters~Name an ally of Green Arrow~black canary,speedy;connor hawke,mia dearden,felicity smoak;john diggle,emiko queen,henry fyff~eddie fyers
+1~Films~Name a film director who has made a DC live-action film~christopher nolan,zack snyder,tim burton,james gunn,matt reeves;todd phillips,patty jenkins,james wan,joel schumacher,richard donner;david ayer,joss whedon,david f sandberg,andy muschietti,cathy yan,richard lester;martin campbell,jaume collet serra,angel manuel soto,bryan singer,craig gillespie,pitof~jimmy hayward
+1~Films~Name an actor who has played a Batman villain in live action~heath ledger,joaquin phoenix,jack nicholson,tom hardy;danny devito,jim carrey,colin farrell,paul dano,tommy lee jones;michelle pfeiffer,anne hathaway,arnold schwarzenegger,uma thurman,liam neeson,cillian murphy;aaron eckhart,zoe kravitz,burgess meredith,cesar romero,frank gorshin,julie newmar~victor buono
+1~Films~Name an actress who has played Catwoman~michelle pfeiffer,anne hathaway,zoe kravitz;halle berry,julie newmar,eartha kitt;lee meriwether,camren bicondova~lili simmons
+1~Films~Name an actor who has played Lex Luthor~gene hackman,jesse eisenberg,nicholas hoult;kevin spacey,michael rosenbaum,jon cryer;clancy brown,lyle talbot,john shea~scott james wells|scott wells
+1~Films~Name an actress who has played Lois Lane~margot kidder,amy adams,rachel brosnahan;teri hatcher,erica durance,elizabeth tulloch,kate bosworth;noel neill,dana delany~phyllis coates
+1~Films~Name an actor in the 2016 film Suicide Squad~margot robbie,will smith,jared leto;viola davis,joel kinnaman,jai courtney,cara delevingne;karen fukuhara,jay hernandez,adewale akinnuoye agbaje,adam beach~ike barinholtz
+1~Films~Name an actor in The Dark Knight trilogy~christian bale,heath ledger,michael caine;gary oldman,morgan freeman,tom hardy,anne hathaway;cillian murphy,aaron eckhart,liam neeson,maggie gyllenhaal,katie holmes,joseph gordon levitt,marion cotillard;eric roberts,tom wilkinson,ken watanabe,rutger hauer,matthew modine~william fichtner
+2~Teams~Name a member of the Seven Soldiers of Victory~vigilante,shining knight,crimson avenger;green arrow,speedy,stripesy,star spangled kid;zatanna,klarion,frankenstein,mister miracle,manhattan guardian|guardian;bulleteer~wing
+2~Teams~Name one of the Metal Men~gold,iron,lead;mercury,tin,platinum|tina~copper
+2~Teams~Name a member of the Challengers of the Unknown~ace morgan,rocky davis;red ryan,prof haley~june robbins
+2~Teams~Name a member of the Sinister or Secret Society of Super-Villains~lex luthor,deathstroke,talia al ghul;black adam,doctor psycho,calculator;catman,deadshot,sinestro,gorilla grodd,wizard,funky flashman~captain comet
+2~Teams~Name a member of the Secret Six~catman,deadshot,scandal savage;ragdoll,knockout,cheshire;bane,jeannette|banshee,black alice,mad hatter;king shark,porcelain,strix~parademon
+2~Teams~Name a female Batman villain~harley quinn,catwoman,poison ivy;punchline,talia al ghul,magpie;copperhead,nocturna~roxy rocket
+2~Teams~Name a member of the Freedom Fighters~uncle sam,phantom lady,black condor;human bomb,doll man,the ray|ray;firebrand,miss america~red bee
+2~Teams~Name a member of the Blackhawks~blackhawk,lady blackhawk;chop chop,andre,olaf,hendrickson;chuck~stanislaus
+2~Characters~Name a character from Swamp Thing comics~alec holland|swamp thing,abby arcane;anton arcane,constantine,matt cable;floronic man|jason woodrue,tefe holland,sunderland;un men,linda holland~nukeface
+2~Characters~Name a character from Hellblazer comics~john constantine|constantine,chas chandler;papa midnite,first of the fallen,kit ryan;nergal,ellie,zed,gary lester,ritchie simpson~map
+2~Characters~Name a character from Jonah Hex or DC's western comics~jonah hex,bat lash,scalphunter;el diablo,nighthawk,cinnamon;tallulah black,pow wow smith~super chief
+2~Characters~Name a DC war comics character or unit~sgt rock,unknown soldier;haunted tank,enemy ace,creature commandos;easy company,losers,gravedigger~the war that time forgot
+2~Characters~Name a DC space hero~adam strange,hal jordan,lobo;captain comet,starman,starfire;space ranger,tommy tomorrow,space cabbie~ultra the multi alien
+2~Magic~Name a magical object or artefact in DC~lasso of truth,helmet of fate|helmet of nabu;amulet of anubis,cloak of destiny,trident of poseidon;ruby of life|dreamstone,pouch of sand,lazarus pit,mother box;philosophers stone,black diamond,heart of darkness~ibistick
+2~Objects~Name a metal, mineral or substance from DC fiction~kryptonite,nth metal;promethium,venom,lazarus water,amazonium;element x,inertron,dionesium,electrum;vita~valorium
+2~Objects~Name a type or colour of Kryptonite~green,red;gold,blue,black;white,pink,silver,periwinkle~jewel
+2~Locations~Name a prison or asylum in DC~arkham asylum|arkham,belle reve,blackgate;iron heights,strykers island;the slab,peña duro|pena duro~takron galtos
+2~Locations~Name a planet in the DC universe other than Earth~krypton,apokolips,oa;thanagar,new genesis,tamaran,daxam,mars;rann,korugar,czarnia,colu,qward,ysmault;almerac,warworld,zamaron,bolovax vik,naltor,winath~durla
+2~Locations~Name a headquarters used by a DC team or hero~batcave,fortress of solitude,watchtower,hall of justice;titans tower,hall of doom,satellite;clock tower,house of mystery,rock of eternity;doom manor,legion clubhouse,arrowcave~secret sanctuary
+2~Comics~Name a major DC crossover event~crisis on infinite earths,flashpoint,infinite crisis,final crisis;blackest night,dark nights metal|metal,identity crisis,doomsday clock;zero hour,legends,millennium,invasion,brightest day,convergence,death metal;one million|dc one million,our worlds at war,underworld unleashed,genesis~bloodlines
+2~Comics~Name a famous Batman story or graphic novel~the killing joke,year one,the dark knight returns;the long halloween,hush,knightfall,arkham asylum;dark victory,court of owls,a death in the family,no mans land;gotham by gaslight,the cult,venom,prey,ego~strange apparitions
+2~Comics~Name a famous Superman story or graphic novel~the death of superman,all star superman,red son;birthright,for the man who has everything,whatever happened to the man of tomorrow;secret identity,for all seasons,man of steel,secret origin;up up and away,kingdom come,peace on earth~superman smashes the klan
+2~Comics~Name a DC writer~alan moore,grant morrison,frank miller,geoff johns;scott snyder,tom king,jeph loeb,neil gaiman,mark waid;denny oneil,gail simone,chuck dixon,marv wolfman,paul dini,james tynion iv;gardner fox,john broome,len wein,john ostrander,kelly sue deconnick~edmond hamilton
+2~Comics~Name a DC comics artist~jim lee,alex ross,neal adams;george perez,dave gibbons,greg capullo,brian bolland;curt swan,jack kirby,tim sale,frank quitely,jose luis garcia lopez;carmine infantino,gil kane,dick sprang,amanda conner,ivan reis~sheldon moldoff
+2~Comics~Name a creator or co-creator of a famous DC hero from the Golden Age~bob kane,jerry siegel,joe shuster;bill finger,william moulton marston;gardner fox,bill parker,c c beck,martin nodell,mort weisinger;jerry robinson,harry g peter,paul norris,jack burnley~creig flessel
+2~Screen~Name a live-action DC TV series~smallville,arrow,the flash,gotham;supergirl,titans,peacemaker,batman,the penguin;legends of tomorrow,doom patrol,black lightning,batwoman,stargirl,lois and clark,superman and lois;watchmen,lucifer,constantine,krypton,pennyworth,swamp thing,lanterns,wonder woman~birds of prey
+2~Screen~Name a DC video game~arkham asylum,arkham city,arkham knight,injustice;arkham origins,injustice 2,gotham knights,lego batman;suicide squad kill the justice league,dc universe online,lego dc super villains;mortal kombat vs dc universe,arkham shadow,arkham vr,telltale batman~superman 64
+2~Screen~Name an animated DC film~mask of the phantasm,under the red hood,the flashpoint paradox;the dark knight returns,the killing joke,batman ninja,lego batman movie;justice league war,the new frontier,all star superman,apokolips war;subzero,crisis on two earths,gotham by gaslight,return of the joker~superman doomsday
+2~Screen~Name a voice actor who has voiced Batman~kevin conroy;will arnett,diedrich bader,jason o mara;bruce greenwood,peter weller,rino romano,troy baker,roger craig smith;anthony ruivivar,jensen ackles,david giuntoli~olan soule
+2~Characters~Name a DC character whose real name starts with J~jason todd,john stewart,john constantine;james gordon,jimmy olsen,jonathan crane;jay garrick,jaime reyes,jessica cruz,jonn jonzz;jean paul valley,john henry irons,jefferson pierce,jervis tetch~jeremiah arkham
+2~Characters~Name a DC character known by a title such as Doctor or Professor~doctor fate,doctor manhattan,professor zoom;doctor light,doctor sivana,doctor psycho;doctor poison,professor pyg,professor ivo,doctor mid nite;doctor destiny,doctor alchemy,doctor phosphorus,doctor polaris~doctor occult
+2~Characters~Name a DC character known by a royal title~queen hippolyta,ocean master;king shark,clock king,black king;queen bee,king kull,queen of fables;condiment king~queen clea
+2~Villains~Name a Gotham crime boss~penguin,carmine falcone,black mask;sal maroni,two face,rupert thorne;fish mooney,tony zucco,great white shark,the ventriloquist;lew moxon,sofia falcone~arnold wesker`.split('\n').forEach(l=>{const[d,c,t,g,m]=l.split('~');Q.push({c,t,a:g.split(';').concat(m),df:+d,my:m.split('|')[0]})});
+// MORE ANSWERS: question number~answers (added as Legend; duplicates are skipped)
+`0~katana,katma tui,dawnstar,donna troy
+1~kgbeast,deacon blackfire,onomatopoeia
+2~kai ro,tai pham,keli quintela|teen lantern
+4~joey wilson,jesse quick,argent
+5~magpie,man bat,shado
+6~kalibak,lobo,maxima
+7~nanda parbat,dinosaur island,vlatava
+8~superman 2025|superman legacy,swamp thing 1982
+9~ragman,jim corrigan
+10~blue snowman,doctor cyber,hypnota
+12~murmur,double down,folded man
+14~dev em,nightwing kryptonian|thara ak var
+15~michael gough
+16~brent spiner,john glover
+17~nicolas cage
+18~hourman|rick tyler,sand|sanderson hawkins,damage
+19~batman unlimited,vixen,dc super friends
+20~ace o clubs,grant park,finger river
+21~bat mite,batcow,catgirl
+22~cluemaster,great white shark,amygdala
+23~vixen
+24~robin|tim drake,roy harper
+25~hawkman,zatara,magog
+26~black vulcan
+27~super intelligence,super memory,solar absorption
+28~bat cuffs,cowl|detective vision,night vision lenses
+29~bat gyro,bat tank
+30~quiver,staff,claws
+33~lady blackhawk,liberty belle,gypsy,thunder
+34~mercy graves,roulette,scandal savage,tala
+35~tigress,black condor,red bee
+36~black condor,white canary
+38~metropolis museum,shuster way
+39~allie,george taylor
+40~streaky,connor kent
+41~jezebel jet,julia pennyworth,zatanna
+42~luma lynai
+43~black manta,piranha man,kordax
+44~constantine drakon,duke of oil
+45~evil star,myrwhydden,major force
+46~theo adam,dummy,oom
+47~cheshire,killer moth,warp,phobia
+48~eclipso,queen bee,the general
+49~amazing grace,bernadeth,heggra
+50~sensei,dr darrk,lady shiva
+51~lyssa drak,low
+52~larvox,isamot kol,vath sarn
+53~the source,michael demiurgos
+54~izaya,yuga khan,avia
+56~lyta hall,unity kinkaid,barnabas,thessaly
+57~tim hunter,rose psychic,traci thirteen,ibis the invincible
+58~john zatara,pandora,amethyst
+59~celsius,lodestone
+60~manhunter kate spencer,misfit,judomaster
+61~empress,slobo
+62~invisible kid,ferro lad,karate kid,princess projectra,sensor girl
+63~technocrat,wylde,jade
+64~nite owl ii|dan dreiberg,silk spectre ii|laurie juspeczyk
+65~mr mxyzptlk,element woman
+66~pyra,heatstroke
+67~frost,cryonic man
+68~garth,lagoon boy|laan,king shark
+69~brain wave,manchester black
+70~bumblebee,micro lad
+71~red arrow,mia dearden
+72~t morrow,harrison wells,kitty faulkner,serling roquette
+73~david singh,james bartlett,harvey dent
+74~connor hawke,hawkman,resurrection man
+75~ted kord,sylvia kent,george lane,queen mera
+76~helena wayne,anissa pierce,jennifer pierce
+77~dan the dyna mite|sandy,chris king
+78~drusilla,queen nubia
+79~hecate,pan,nike
+80~julian albert,david singh,tina mcgee
+81~arthur curry jr,andy curry
+82~roy harper
+83~lexi alexander
+84~josh pence,michael wincott,john turturro,robert wuhl
+86~titus welliver,sherman howard
+88~scott eastwood,common,david harbour
+89~michael jai white,anthony michael hall,ben mendelsohn,nestor carbonell
+90~spider
+93~black manta,cheetah,merlyn
+94~thomas blake,lady vic
+95~lady shiva,orca,jane doe
+96~human bomb,invisible hood,jester
+97~zinda blake,natalie reed
+98~arcane,liz tremayne,chester williams,the parliament of trees
+99~cheryl masters,epiphany greaves,angie spatchcock
+100~el papagayo,madame 44,firehair
+101~mademoiselle marie,johnny cloud,the boy commandos,jeb stuart
+102~vigilante,manhunter,ironwolf
+103~book of eternity,orb of ra,spear of destiny,thunderbolt pen
+104~kryptonium,cavorite,dwarf star matter
+105~anti kryptonite
+106~stonegate penitentiary
+107~argo,bismoll,braal,imsk,titan
+108~the refuge,happy harbor cave
+109~war of the gods,day of judgment,our worlds at war,forever evil,future state
+110~mad love,the black mirror,war games,cataclysm,white knight
+111~brainiac,american alien,last son,smashes the klan
+112~joe kelly,greg rucka,brian azzarello,ed brubaker
+113~wayne boring,mike mignola,joe staton,bruce timm,darwyn cooke
+114~bernard baily,sheldon moldoff,mort meskin
+115~human target,izombie,dmz,dead boy detectives
+116~justice league heroes,young justice legacy,batman arkham origins blackgate|blackgate
+117~batman year one,superman red son,constantine city of demons,green lantern first flight,wonder woman bloodlines
+118~keanu reeves,william baldwin,jeremy sisto,ben mckenzie
+119~jimmy corrigan|jim corrigan,john jones,jennifer pierce
+120~doctor cyber,doctor mist,professor hugo strange|hugo strange,doctor thirteen
+122~black mask,hammer and anvil,franco bertinelli,jimmy grimaldi,warren white`.split('\n').forEach(l=>{const[i,x]=l.split('~'),z=Q[+i],have=new Set([norm(z.my)]);z.a.forEach(g=>g.split(',').forEach(e=>e.split('|').forEach(a=>have.add(norm(a)))));const add=x.split(',').filter(e=>{const al=e.split('|').map(norm);if(al.some(a=>have.has(a)))return false;al.forEach(a=>have.add(a));return true});if(add.length){const at=z.a.length>4?3:z.a.length-1;z.a[at]+=','+add.join(',')}});
+const XC={"member of the Bat-Family": "azrael,batwing,bluebird,orphan,spoiler,harper row,ace,julia pennyworth", "inmate of Arkham Asylum": "professor pyg,cornelius stirk,humpty dumpty,maxie zeus,victor zsasz,calendar man,mad hatter,ventriloquist,film freak", "hero who can fly": "hawk,dove,northwind,black condor,red tornado,stargirl,jade,obsidian,captain comet,air wave", "hero with no superpowers": "robin,spoiler,orphan,onyx,ragman,manhunter,crimson avenger,mr america,speedy", "member of the Legion of Doom": "toyman,cheetah,giganta,scarecrow,riddler", "superpower Superman has": "super hearing,flight,super intelligence,super stamina,healing factor,super breath,microscopic vision", "one of Batman's gadgets": "bat tracer,rebreather,smoke pellets|smoke bomb,grapple gun|grappling hook,cryptographic sequencer,explosive gel,bat claw", "female DC hero": "vixen,katana,hawk,dove,ice,fire,dawnstar,saturn girl,liberty belle,phantom lady,mary marvel", "female DC villain": "nocturna,knockout,scandal savage,magpie,roulette,copperhead,jinx,blackfire,queen bee,lady clayface,punchline", "DC hero with a colour in their name": "black condor,blue devil,crimson fox,green arrow,white canary", "animal companion from DC comics": "jarro,goliath,krypto,merle,itty,hoppy", "place in Metropolis": "galaxy broadcasting,stryker island,hobs river,cadmus,stagg industries", "enemy of Aquaman": "king shark,piranha man,black manta,kordax", "enemy of Green Arrow": "clock king,bulls eye,constantine drakon,cupid,brick", "enemy of Green Lantern": "major disaster,kanjar ro,myrwhydden,evil star,legion", "enemy of the Justice League": "the general,kobra,queen bee,eclipso,ultra humanite,epoch,maxwell lord", "DC magic user": "mordru,morgaine le fey,ragman,nightmaster,dr occult|doctor occult,arion,amethyst", "member of the Birds of Prey": "lady shiva,hawkgirl,gypsy,big shot,strix,condor", "member of the Doom Patrol": "negative woman,element woman,celsius,karma,scorch", "member of the Outsiders": "jade,owlman,windfall,technocrat,atomic knight", "live-action DC TV series": "arrow,the flash,smallville,titans,doom patrol,peacemaker,gotham,pennyworth,krypton,black lightning,stargirl,swamp thing,superman and lois,lois and clark,birds of prey,the penguin,creature commandos,batwoman,supergirl,legends of tomorrow,lucifer,constantine,izombie,preacher,watchmen,lanterns", "DC video game": "arkham asylum,arkham city,arkham origins,arkham knight,injustice,injustice 2,dc universe online,lego batman,gotham knights,suicide squad kill the justice league", "animated DC film": "under the red hood,mask of the phantasm,the dark knight returns,all star superman,the flashpoint paradox,justice league dark,the killing joke,year one,gotham by gaslight,hush,the long halloween,assault on arkham,new frontier,crisis on two earths,merry little batman", "major DC crossover event": "crisis on infinite earths,flashpoint,blackest night,final crisis,infinite crisis,identity crisis,zero hour,legends,millennium,invasion,dark nights metal,doomsday clock,forever evil,convergence,absolute power", "famous Batman story or graphic novel": "year one,the long halloween,the killing joke,the dark knight returns,hush,knightfall,a death in the family,court of owls,arkham asylum a serious house on serious earth,dark victory,under the hood,no mans land,white knight", "planet in the DC universe other than Earth": "krypton,oa,thanagar,apokolips,new genesis,rann,tamaran,daxam,warworld,korugar,qward,colu,czarnia,almerac,ysmault,zamaron", "voice actor who has voiced Batman": "kevin conroy,diedrich bader,bruce greenwood,will arnett,jensen ackles,troy baker,roger craig smith,anthony ruivivar,peter weller,jason omara", "Gotham crime boss": "great white shark,black mask,matches malone,boss thorne,johnny sabatino", "an enemy of Shazam": "ocean master,mr mind,theo adam", "member of the Teen Titans": "argent,risk,jericho,pantha,red star,mirage,bunker,skitter,miss martian,ravager,hot spot", "Name a Suicide Squad member": "enchantress,bane,plastique,nightshade,vixen,ravan,poison ivy,polka dot man,ratcatcher 2,bloodsport,javelin,savant", "Name a member of the Justice League": "plastic man,elongated man,firestorm,red tornado,vixen,vibe,steel,orion,big barda,huntress,booster gold,blue beetle,fire,ice", "Name a Superman villain": "atomic skull,conduit,maxima,intergang,manchester black,imperiex,mongrel,prankster,titano,kryptonite man", "Name a Flash villain": "the top,trickster,pied piper,abra kadabra,golden glider,rainbow raider,the turtle,the fiddler,shade,thinker,savitar,godspeed,cicada,devoe,magenta,girder", "Name a Wonder Woman villain": "first born,duke of deception,queen clea,paula von gunther,doctor cyber,osira,decay", "Name a Kryptonian": "nightwing,flamebird,dru zod,faora ul,car vex,dev em,thara ak var,lor zod,kara zor l,val zod", "Name a Gotham location": "amusement mile,robinson park,park row,cape carmine,old gotham,diamond district,the bowery,monarch theatre", "Name an actor who has played the Joker": "david mazouz,anthony ingruber,brent spiner,michael emerson,richard epcar", "Name an ally of Batman": "leslie thompkins,lucius fox,azrael,huntress,batwing,julie madison,vicki vale", "Name a DC animated series": "harley quinn,justice league action,batman the brave and the bold,beware the batman,legion of super heroes,krypto the superdog,teen titans go,dc super hero girls,my adventures with superman", "Name a fictional DC city or world": "midway city,gateway city,opal city,vanity,happy harbor,qurac,bialya,santa prisca,markovia,vlatava"};Q.forEach(z=>{const k=Object.keys(XC).find(k=>z.t.endsWith(k));if(!k)return;const have=new Set([norm(z.my)]);z.a.forEach(g=>g.split(',').forEach(e=>e.split('|').forEach(a=>have.add(norm(a)))));const add=XC[k].split(',').filter(e=>{const al=e.split('|').map(norm);if(al.some(a=>have.has(a)))return false;al.forEach(a=>have.add(a));return true});if(add.length)z.a[z.a.length>4?3:z.a.length-1]+=','+add.join(',')});
+Q.forEach(z=>{z.k={};z.L=[];const my=norm(z.my);z.a.forEach((g,gi)=>g.split(',').forEach(e=>{const al=e.split('|'),t=al.some(a=>norm(a)===my)?5:Math.min(gi+1,4),nm=ttl(al[0]);z.L.push({n:nm,t});al.forEach(a=>z.k[norm(a)]=[t,nm])}))});
+function mkDay(seed){const n=[0,0,0],c=[0,0,0],sl=[0,0,1,1,1,2,2],PL=[0,1,2].map(d=>{const p=Q.filter(z=>z.df==d);const h=s=>[...s].reduce((a,c)=>Math.imul(a^c.charCodeAt(0),16777619),2166136261)>>>0;return seed==null?p.sort(()=>Math.random()-.5):p.sort((a,b)=>h(a.t)-h(b.t))});sl.forEach(d=>n[d]++);return sl.map(d=>{const p=PL[d];return p[(seed==null?c[d]++:seed*n[d]+c[d]++)%p.length]})}
+const lev=(a,b)=>{const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]==b[j-1]?0:1));p=t}}return m[b.length]};
+const near=(z,n)=>{if(n.length<4)return null;const lim=n.length<=6?1:n.length<=10?2:3;let b=null,bd=99;for(const k in z.k){if(k.length<4)continue;const d=lev(n,k);if(d<bd){bd=d;b=k}}return bd<=lim?z.k[b]:null};
+const fmt=new Intl.DateTimeFormat('en-CA'),today=()=>fmt.format(new Date());
+const dayNo=d=>{const[y,m,x]=d.split('-').map(Number);return Math.floor(Date.UTC(y,m-1,x)/864e5)};
+const left=()=>{const n=new Date(),s=86400-(n.getHours()*3600+n.getMinutes()*60+n.getSeconds());return[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,'0')).join(':')};
+const ld=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let D0=today(),Day,S,ST=ld('cowl-stats',{best:0,streak:0,longest:0,last:''});
+D0=today();Day=mkDay(dayNo(D0));DD=Day;S=ld('cowl-day',{});if(S.d!==D0)S={d:D0,ans:[],started:0,done:0,qs:0};
+const cum=()=>S.ans.reduce((a,r)=>a+T[r.t][1],0),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id),P=$('p'),cx0=$('c').getContext('2d'),W=90,H=190,RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let Dd=cum()*10,phase=S.started?'free':'plane',anim=null,jump=S.started?1:0,jumping=0,flash=0,pp=0,pt=0,asking=0,last=0;
+let x=cx0;const hctx=$('hc').getContext('2d');
+const hx=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),mix=(a,b,t)=>'rgb('+hx(a).map((v,i)=>Math.round(v+(hx(b)[i]-v)*t))+')',hs=(i,l)=>{const v=Math.sin(i*127.1+l*311.7)*43758.5;return v-Math.floor(v)};
+const q2=v=>Math.round(v*3)/3,R=(a,b,w,h,c,al)=>{x.globalAlpha=al==null?1:al;x.fillStyle=c;x.fillRect(q2(a),q2(b),Math.max(.34,q2(w)),Math.max(.34,q2(h)))};
+const env=()=>Math.min(6,Math.floor(Dd/1000));
+const C=(m,d,a,g,cp,cd,cape,head)=>({m,d,a,g,cp,cd,cape,head});
+const HR={
+ember:{n:'Ember',b:['A burning rookie with a short fuse.','Sheds sparks and a flaming cape.'],a:'#ffd36a',t:'#ff7a2e',cfg:C('#c8431e','#5a1a0e','#ffb347','#ffe08a','#ff6a1f','#8a2a10','flame','horn')},
+voltage:{n:'Voltage',b:['Fast hands, faster fall.','Crackles with static.'],a:'#fff36a',t:'#8fd0ff',cfg:C('#2e6fd0','#12305a','#fff36a','#bfefff','#1c4a96','#0d2444','short','visor')},
+frostbite:{n:'Frostbite',b:['Cool under pressure.','Leaves a trail of ice shards.'],a:'#ffffff',t:'#c8f1ff',cfg:C('#bfe9f7','#4a8aa8','#ffffff','#9fe3ff','#9fe3ff','#5aa0c0','long','mask')},
+nightjar:{n:'Nightjar',b:['Moves unseen, lands quietly.','Wings of living shadow.'],a:'#c9a8ff',t:'#8a52d1',cfg:C('#3a2a5a','#1a1226','#c9a8ff','#ffffff','#5b2d8f','#2a1646','wings','hood')}};
+function mk(c){const k=document.createElement('canvas');k.width=20;k.height=30;const g=k.getContext('2d'),P=(a,b,w,h,o)=>{g.fillStyle=o;g.fillRect(a,b,w,h)};
+switch(c.cape){case'long':P(3,10,14,15,c.cd);P(4,10,12,14,c.cp);P(2,15,2,10,c.cd);P(16,15,2,10,c.cd);P(5,22,3,4,c.cp);P(12,22,3,4,c.cp);break;
+case'short':P(4,10,12,9,c.cd);P(5,10,10,8,c.cp);P(3,13,2,6,c.cd);P(15,13,2,6,c.cd);break;
+case'wings':for(let i=0;i<5;i++){P(i%2,8+i*3,5,2,c.cp);P(15-i%2,8+i*3,5,2,c.cp)}P(2,9,4,4,c.cd);P(14,9,4,4,c.cd);break;
+case'flame':for(let i=0;i<7;i++)P(3+i*2,16+(i%2)*3,2,8-(i%2)*3,i%2?c.cp:c.a);P(4,10,12,7,c.cd);break}
+P(6,18,3,8,c.d);P(11,18,3,8,c.d);P(6,18,1,6,c.m);P(11,18,1,6,c.m);P(5,23,4,3,c.a);P(11,23,4,3,c.a);P(5,25,4,1,c.d);P(11,25,4,1,c.d);
+P(6,9,8,9,c.m);P(6,9,8,1,c.a);P(6,13,8,1,c.d);P(6,16,8,1,c.a);P(6,17,8,1,c.d);P(9,10,2,3,c.a);P(9,11,2,1,c.g);
+P(3,8,4,3,c.a);P(13,8,4,3,c.a);P(3,10,4,1,c.d);P(13,10,4,1,c.d);P(3,11,3,6,c.m);P(14,11,3,6,c.m);P(3,11,1,6,c.d);P(16,11,1,6,c.d);P(3,17,3,2,c.a);P(14,17,3,2,c.a);
+switch(c.head){case'visor':P(7,1,6,8,c.m);P(7,1,6,1,c.a);P(7,4,6,2,'#07080c');P(8,4,4,1,c.g);P(7,8,6,1,c.d);break;
+case'horn':P(7,2,6,7,c.m);P(6,0,2,3,c.a);P(12,0,2,3,c.a);P(7,4,6,2,c.d);P(8,5,1,1,c.g);P(11,5,1,1,c.g);P(7,8,6,1,c.d);break;
+case'crown':P(7,2,6,7,c.m);P(7,0,1,3,c.a);P(9,0,2,2,c.a);P(12,0,1,3,c.a);P(8,4,4,2,'#07080c');P(8,5,4,1,c.g);break;
+case'hood':P(6,1,8,9,c.d);P(7,2,6,7,'#05060a');P(8,4,1,2,c.g);P(11,4,1,2,c.g);P(7,1,6,1,c.m);P(5,3,1,5,c.d);P(14,3,1,5,c.d);break;
+default:P(7,2,6,7,c.m);P(6,0,2,3,c.m);P(12,0,2,3,c.m);P(7,4,6,2,c.d);P(8,5,1,1,c.g);P(11,5,1,1,c.g);P(8,7,4,1,c.a)}
+return k}
+const KD={ember:'flame',voltage:'bolt',frostbite:'ice',nightjar:'wing'};for(const k in HR)HR[k].cfg.k=KD[k];const SP={};for(const k in HR)SP[k]=mk(HR[k].cfg);
+let HERO=ld('cowl-hero','ember');if(!HR[HERO]||HR[HERO].lock)HERO='ember';let HC=HR[HERO],le=env(),ring=0,gold=0,vv=0,vvT=0,bi=S.started?1:0,homeOn=0;
+const bn=t=>{const b=$('en');b.textContent=t;b.style.opacity=1;clearTimeout(bn.h);bn.h=setTimeout(()=>b.style.opacity=0,2200)};
+function drawSp(cv,id){cv.width=22;cv.height=32;const g=cv.getContext('2d');g.drawImage(SP[id],0,0);g.fillStyle=HR[id].t;g.fillRect(7,27,3,3);g.fillRect(12,27,3,3)}
+function hl(){const g=$('fg');g.innerHTML='';['ember','voltage','frostbite','nightjar'].forEach(id=>{const b=document.createElement('button');b.className='hc'+(id==HERO?' sel':'');b.innerHTML=`<canvas></canvas><b>${HR[id].n}</b><small>${id==HERO?'FLYING':'TAP TO USE'}</small>`;drawSp(b.firstChild,id);b.onclick=()=>{HERO=id;HC=HR[id];sv('cowl-hero',id);hl()};g.append(b)});
+$('fi').innerHTML=`<small>FLYING AS</small><h3>${HR[HERO].n.toUpperCase()}</h3>${HR[HERO].b.map(s=>`<p>▸ ${s}</p>`).join('')}`;
+drawSp($('hvc'),HERO)}
+function fx(cx,cy,t){if(RM||pp<.1)return;const k=pp;
+ if(HERO=='ember'){for(let i=0;i<16;i++){const u=(t*.01+i*1.3)%7,o=(hs(i,4)-.5)*16*(1+u*.12);R(cx+o+Math.sin(u*2+i)*1.5,cy-12-u*9,2.2-u*.2,2.2-u*.2,u<2.5?'#fff3b0':u<4.5?'#ffb347':'#ff5a1f',k*(1-u/7))}R(cx-7,cy-14,14,10,'#ff6a1f',.12*k)}
+ else if(HERO=='voltage'){for(let b=0;b<3;b++){let px=cx+(b-1)*7,py=cy-10;for(let n=0;n<7;n++){const nx=px+(hs(Math.floor(t/70)+b,n)-.5)*8,ny=py-6;line(px,py,nx,ny,1,n%2?'#fff36a':'#8fd0ff');px=nx;py=ny}}R(cx-9,cy-10,18,14,'#8fd0ff',.08*k)}
+ else if(HERO=='frostbite'){for(let i=0;i<14;i++){const u=(t*.008+i*1.9)%7,o=(hs(i,4)-.5)*20;R(cx+o,cy-10-u*8,1.2,3.4-u*.25,i%2?'#ffffff':'#9fe3ff',k*(1-u/7));R(cx+o-1,cy-9-u*8,3.4,.8,'#c8f1ff',k*(1-u/7)*.6)}R(cx-10,cy-8,20,8,'#c8f1ff',.1*k)}
+ else{for(let i=0;i<10;i++){const u=(t*.006+i*2.1)%7,o=(hs(i,4)-.5)*24;R(cx+o+Math.sin(u+i)*3,cy-6-u*7,3,1.5,'#c9a8ff',k*(1-u/7)*.8);R(cx+o*.5,cy-6-u*7,2,2,'#1a1226',k*(1-u/7))}for(let a=1;a<4;a++)R(cx-5,cy-12-a*6,10,3,'#5b2d8f',.14*k/a)}
+ x.globalAlpha=1}
+function dvx(t,cy){if(RM||vv<.08)return;const cx=W/2;R(cx-6,cy-12-vv*75,12,vv*75,HC.t,.12*vv);R(cx-2,cy-12-vv*85,4,vv*85,'#fff',.2*vv);for(let i=0;i<3;i++){const u=((t*.0016*(1+vv*2)+i/3)%1);circ(cx,cy-14-u*46*vv,5+u*12,'#dfe6f5',.3*vv*(1-u),.3)}for(let i=0;i<10;i++){const u=((t*.004+i*.37)%1),a=(i%2?-1:1);R(cx+a*(10+hs(i,2)*14),cy-30*u*vv-6+u*40,1,6+vv*10,HC.a,.5*vv*(1-u))}x.globalAlpha=1}
+function gfx(t,cy){if(gold<=0||RM)return;const k=Math.min(1,gold*1.6),cx=W/2;for(let i=0;i<10;i++){const a=i*.628+t*.0004;for(let r=8;r<80;r+=3)R(cx+Math.cos(a)*r,cy+Math.sin(a)*r,1.5,1.5,'#ffd86a',.16*k*(1-r/80))}for(let i=0;i<24;i++){const u=((t*.03*(.5+hs(i,3))+i*11)%70)/70;R(cx+(hs(i,1)-.5)*70,cy+30-u*80,1.5,1.5,i%3?'#ffe9a8':'#fff',k*(1-u)*(.5+.5*Math.sin(t*.02+i)))}circ(cx,cy,(1-gold)*60,'#ffd86a',.5*k,1);x.globalAlpha=1}
+function cloud(px,py,sz,a){R(px,py+sz*.5,sz*3,sz*.5,'#fff',a);R(px+sz*.5,py,sz*2,sz*.7,'#fff',a);R(px+sz,py-sz*.3,sz,sz*.4,'#fff',a)}
+function city(ly,pal,wc,g){for(let l=0;l<4;l++){const y0=ly+(3-l)*10,c=pal[Math.min(l,2)][0];for(let i=0;i<11;i++){const bx=i*9-6+hs(i,l)*5,w=9+hs(i,l+3)*8,h=26+hs(i,l+1)*(26+l*14);R(bx,y0-h,w,h,c);R(bx,y0-h,1,h,'#fff',.08+.05*l);R(bx+w-1.5,y0-h,1.5,h,'#000',.3);
+ if(g){for(let k=0;k<10;k++)R(bx+k*.5,y0-h-k,w-k,1,c);R(bx+w/2-.5,y0-h-18,1,10,c);R(bx+w/2-1.5,y0-h-10,3,1,c);if(i%2==0){R(bx-2,y0-h+6,2,6,c);R(bx+w,y0-h+6,2,6,c)}R(bx-1,y0-h,1,2,c);R(bx+w,y0-h,1,2,c);if(i%4==1&&l>1){R(bx+1,y0-h-4,4,4,c);R(bx+2,y0-h-6,2,2,c)}}
+ else{R(bx+1.5,y0-h-4,w-3,4,c);R(bx+3,y0-h-8,w-6,4,c);R(bx+w/2-.5,y0-h-16,1,8,'#c8cdd6',.8);if(i%4==2)R(bx+w/2-1.5,y0-h-12,3,3,'#7ec8ff')}
+ for(let k=4;k<h-2;k+=3.5)for(let j=0;j<w/3-.3;j++)if(hs(k+i*7,j+l)>.5)R(bx+1.5+j*3,y0-h+k,1.5,1.5,wc,.4+.16*l)}
+ if(l<3)R(0,y0-26,W,52,'#9ab',.05)}R(0,ly+30,W,70,'#05060a')}
+function circ(cx,cy,r,c,al,ry){for(let a=0;a<6.28;a+=.18)R(cx+Math.cos(a)*r,cy+Math.sin(a)*r*(ry||1),2,2,c,al)}
+function disc(cx,cy,r,c,al){for(let j=-r;j<=r;j+=.5){const w=Math.sqrt(Math.max(0,r*r-j*j));R(cx-w,cy+j,w*2,.5,c,al)}}
+function cry(px,py,h,k,t){const c=['#7ad8ff','#b07aff','#ffc86a'][k];R(px-8,py-3,16,6,c,.1+.05*Math.sin(t*.003+px));[[-3,.7],[0,1],[3,.6],[-6,.4]].forEach(([o,s])=>{const hh=h*s;R(px+o-1,py-hh,2,hh,c);R(px+o-.5,py-hh-2,1,2,'#fff',.9);R(px+o-1,py-hh,.7,hh,'#fff',.45);R(px+o+.3,py-hh,.7,hh,'#000',.2)})}
+function landmark(e,f,t){const ly=H+40-f*(H+110),cx=W/2,fy=f*30;x.globalAlpha=1;
+switch(e){
+case 0:{const py=52-fy;for(let a=3.3;a<6.1;a+=.05)R(24+Math.cos(a)*44,py+Math.sin(a)*9,1.5,1,'#e8c9a8',.5);
+disc(24,py,28,'#b98a6a');for(let j=-26;j<26;j+=3){const w=Math.sqrt(784-j*j);R(24-w,py+j,2*w,1.5,(j/3|0)%2?'#e0b890':'#8a5a48',.55)}
+for(let a=0;a<3.2;a+=.05)R(24+Math.cos(a)*44,py+Math.sin(a)*9,1.5,1,'#f0d4b4',.8);
+disc(70,72-fy*.7,9,'#d8b894');disc(73,70-fy*.7,7,'#4a2a50',.35);for(let a=0;a<6.3;a+=.1)R(70+Math.cos(a)*15,72-fy*.7+Math.sin(a)*3,1,.8,'#e8c9a8',.5);
+R(0,ly-8,W,80,'#1a0e1a');for(let b=0;b<W;){const w=7+(hs(b,5)*7|0),h=16+hs(b,6)*24+(b>40?8:0),by=ly-6-h;R(b,by,w,h+60,'#2b1a24');R(b,by,w,1,'#46303c');R(b+w-1,by,1,h+60,'#1a0e16');if(hs(b,7)>.5)R(b+1,by-3,w-2,3,'#2b1a24');if(hs(b,8)>.6)R(b+w/2,by-8,.8,8,'#46303c');for(let k=3;k<h;k+=4)for(let j=1.5;j<w-2;j+=3)if(hs(b+k,j)>.4)R(b+j,by+k,1.5,2,'#ffb070',.55+.3*hs(k,b));b+=w+1}R(0,ly-14,W,14,'#ff9a5d',.12);
+[[14,10],[30,16],[52,12],[70,20],[82,9]].forEach(([u,h],i)=>cry(u,ly+(i%2)*6+2,h,i%3,t));break}
+case 1:{const my=40-fy*1.2,mx=cx+10;for(let k=0;k<5;k++)circ(mx,my,38-k*3,'#6a3a9a',.12);disc(mx,my,30,'#150a25');disc(mx,my,22,'#030208');
+for(let i=0;i<16;i++){const a=i/16*6.283;for(let k=0;k<8;k++){const w=2.4*(1-k/8);R(mx+Math.cos(a)*(30-k*.9)-w/2,my+Math.sin(a)*(30-k*.9)-w/2,w,w,'#dfe6f0')}}
+for(let a=0;a<12;a+=.15)R(mx+Math.cos(a+t*.0004)*(4+a*1.4),my+Math.sin(a+t*.0004)*(4+a*1.4),1,1,'#7a4aba',.5);
+[[-1,'#8fe8ff'],[1,'#b8a0ff']].forEach(([d,c],j)=>{for(let s=0;s<44;s++){const px=cx+d*(10+s*.9),py=ly-60+Math.sin(s*.22+t*.002+j)*7-s*.5+j*10;R(px,py,2,2,c,.28);R(px,py,1,1,'#fff',.2)}});
+[[4,ly-20,30],[52,ly-4,34],[28,ly-52,18]].forEach(([u,y,w],i)=>{const yy=y+(RM?0:Math.sin(t*.0015+i*2)*1.5);R(u,yy,w,3,'#262634');R(u,yy,w,1,'#3a5a46');for(let k=0;k<9;k++)R(u+k*.6,yy+3+k,w-k*1.2,1,'#12121c');R(u+w*.25,yy-9,7,9,'#1a1a26');R(u+w*.25+1,yy-12,2,3,'#1a1a26');R(u+w*.25+2,yy-6,2,3,'#2fe0c0',.9);R(u+w*.6,yy-5,5,5,'#1a1a26');R(u+w*.6+1.5,yy-3,1.5,2,'#2fe0c0',.8)});break}
+case 2:{const sy=14-fy*.6;disc(10,sy,6,'#fff',.95);circ(10,sy,10,'#bfe0ff',.4);circ(10,sy,16,'#7ab0ff',.2);R(0,sy-.5,40,1,'#fff',.35);
+const ey=ly+10;for(let r=0;r<44;r++){const w=Math.sqrt(Math.max(0,3600-(60-r)*(60-r)))*1.55;R(cx-w,ey+r,w*2,1,r<2?'#bfe8ff':r<14?'#2a6ab8':'#143a7a')}for(let i=0;i<5;i++)R(hs(i,1)*W,ey+8+hs(i,2)*30,10,1.5,'#fff',.25);
+const sx=cx+6,s2=ly-46;R(sx-3,s2-30,6,80,'#5a6378');R(sx-3,s2-30,2,80,'#c8cdd6',.4);for(let k=0;k<10;k++)R(sx-3,s2-28+k*8,6,1,'#2a3040');R(sx-1,s2-22,2,5,'#c43c4a');R(sx-1,s2+20,2,5,'#c43c4a');
+circ(sx,s2,22,'#8a93a5',1,.28);circ(sx,s2,19,'#4a5266',.8,.28);R(sx-40,s2-4,80,4,'#6a7388');R(sx-40,s2-4,80,1,'#c8cdd6',.6);for(let k=0;k<20;k++)R(sx-40+k*4,s2-4,.6,4,'#2a3040');
+[-1,1].forEach(d=>{for(let g=0;g<3;g++){const px=sx+d*(20+g*12)-5;R(px,s2-16,9,10,'#2a3a7a');R(px,s2-16,9,1,'#9fb4ff');R(px+4,s2-16,.5,10,'#0b1a4a');R(px,s2-11,9,.5,'#0b1a4a')}R(sx+d*40-3,s2-8,4,10,'#c8cdd6');R(sx+d*40-2,s2-6,2,2,'#c43c4a')});
+R(sx-30,s2+22,60,3,'#6a7388');R(sx-.4,s2-38,.8,8,'#c8cdd6');R(sx-1,s2-39,2,1.5,'#ff3d5e',.5+.5*Math.sin(t*.006));break}
+case 3:{for(let i=0;i<W;i+=1.5){const h=26+Math.sin(i*.14+t*.0012)*10+Math.sin(i*.05)*8,top=18-fy*.5+Math.sin(i*.09+t*.0008)*4,c=['#3dffa8','#5af0d0','#a07aff','#ff7ac8'][Math.floor(i/22)%4];R(i,top,1.6,h,c,.1);R(i,top,1.6,h*.35,c,.12)}
+for(let i=0;i<W;i+=3){const h=10+hs(i,3)*14;R(i,ly-10-h,3,h+50,'#1a3050')}
+[[6,60,9],[22,34,6],[cx,70,6],[62,40,7],[78,66,10]].forEach(([u,h,w],i)=>{R(u-w/2,ly-h,w,h+40,'#2a6a9a',.9);R(u-w/2,ly-h,w*.3,h+40,'#bfefff',.5);R(u+w/2-1.5,ly-h,1.5,h+40,'#08203a',.4);R(u-w/2+1,ly-h-3,w-2,3,'#bfefff',.8);R(u-w/2+2,ly-h-6,w-4,3,'#9fe3ff',.7);for(let k=0;k<h/6;k++)R(u-w/2+hs(i,k)*w*.6,ly-h+k*6+3,1,3,'#fff',.5)});
+R(cx-7,ly-16,14,16,'#9fe3ff',.35);for(let i=0;i<7;i++)R(cx-6+i*2,ly-16+((t*.03+i*5)%16),1,4,'#fff',.6);disc(cx,ly-2,10,'#bfefff',.2);
+R(0,ly,W,60,'#0b2a4a');R(0,ly,W,1,'#9fe3ff',.8);for(let i=0;i<8;i++)R(hs(i,1)*W,ly+4+i*3,10,.8,'#9fe3ff',.25);R(cx-.5,ly+10,1,3,'#bfefff');break}
+case 4:{for(let i=0;i<4;i++)for(let k=0;k<60;k++)R(i*26+k*.45,k*2.4,6+k*.08,2.4,'#9fffe8',.045);
+const tw=(u,w,h,c)=>{R(u,ly-h,w,h+50,c);R(u,ly-h,1,h+50,'#2fe0c0',.25);for(let k=0;k<h;k+=3)if(hs(u+k,w)>.45)R(u+1+hs(k,u)*(w-3),ly-h+k,1.2,1.2,'#ffb050',.9)};
+tw(2,10,70,'#0a2a38');tw(20,8,48,'#0c3140');tw(66,9,64,'#0a2a38');tw(78,9,40,'#0c3140');
+const dm=(u,y,r)=>{for(let j=0;j<r;j+=.5){const w=Math.sqrt(r*r-j*j);R(u-w,y-j,w*2,.5,j<r*.3?'#103a4a':'#1a5a6a')}R(u-r,y,r*2,5,'#0a2a38');for(let k=-2;k<=2;k++)R(u+k*r*.35-1,y-r*.5+Math.abs(k),2,3,'#ffa040',.9);R(u-r,y-.3,r*2,.8,'#2fe0c0',.4)};
+dm(26,ly-8,11);dm(54,ly+4,13);dm(40,ly+16,8);R(cx-1.5,ly-48,3,40,'#0a2a38');for(let j=0;j<8;j+=.5){const w=22-j*1.2;R(cx-w,ly-52+j,w*2,.5,'#16505e')}R(cx-22,ly-52,44,1,'#2fe0c0',.6);for(let k=0;k<6;k++)R(cx-18+k*7,ly-50,2,1.2,'#ffb050');R(0,ly+26,W,60,'#04202c');break}
+case 5:{const sy=ly-70;disc(64,sy,12,'#ffd8a8',.95);disc(64,sy,18,'#ff9a8a',.25);
+[['#3a2f78',10,0],['#2a2260',6,1],['#150f38',0,2]].forEach(([c,off,li])=>{for(let i=0;i<9;i++){const w=7+hs(i,li)*6,bx=i*10-4+hs(i,li+4)*4,h=44+hs(i,li+1)*60+li*10,top=ly+off-h+(2-li)*8;R(bx,top,w,h+80,c);R(bx+w-2,top,2,h+80,'#ff7a9a',.5-.15*li);R(bx+w*.5-.3,top-8-hs(i,li)*10,.6,8+hs(i,li)*10,c);R(bx,top,w,1,'#ffb0c0',.5);for(let k=3;k<h;k+=4)for(let j=0;j<w/3;j++)if(hs(k+i,j+li*7)>.55)R(bx+1+j*3,top+k,1.4,1.4,'#ffe0a0',.5+.2*li)}});
+R(0,ly+40,W,80,'#1a1038');for(let i=0;i<9;i++)R(hs(i,5)*W,ly+46+i*4,12,.8,'#ff9a8a',.3);break}
+default:{disc(26,ly-110,22,'#ff9a4a',.18);disc(26,ly-110,10,'#ffd89a',.18);for(let i=0;i<3;i++)for(let k=0;k<70;k++)R(10+i*30+k*.3,ly-110+k*1.6,4+k*.05,1.6,'#c8d4ee',.03);
+[['#0e1018',0],['#0a0c12',14],['#05060a',24]].forEach(([c,off],li)=>{for(let i=0;i<8;i++){const w=8+hs(i,li)*7,bx=i*12-4+hs(i,li+5)*5,h=60+hs(i,li+2)*70,top=ly+off-h;R(bx,top,w,h+90,c);R(bx+w-1,top,1,h+90,'#fff',.06);if(i%3==0){R(bx+w/2-1,top-5,2,5,c);R(bx+w/2-.3,top-12,.6,7,'#e6c27a',.7)}for(let k=3;k<h;k+=3.5)for(let j=0;j<w/3;j++)if(hs(k+i*3,j+li)>.6)R(bx+1+j*3,top+k,1.5,1.5,['#ffc84a','#8ad0ff','#ffaa60'][(i+j)%3],.55+.2*li)}})}}
+x.globalAlpha=1}
+function scene(t){const e=env(),n=Math.min(6,e+1),f=e<6?(Dd%1000)/1000:0,A=E[e],ac=A[3];
+const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,mix(A[1],E[n][1],f));g.addColorStop(1,mix(A[2],E[n][2],f));x.fillStyle=g;x.fillRect(0,0,W,H);
+landmark(e,f,t);const sc=Dd*.08,V=[.004,.002,0,.01,-.006,.003,.22][e],M=H+30;
+for(let l=0;l<3;l++){const sp=[.25,.5,.9][l],al=.22+.25*l,sz=.7+l*.6,N=8+l*6;for(let i=0;i<N;i++){const px=hs(i,l+e*3)*W,py=(((hs(i+50,l)*M-sc*sp*10+(RM?0:t*V*sp))%M)+M)%M-15,s=Math.min(5,Math.max(1,(2+hs(i,9)*4)*sz|0));
+switch(e){
+case 0:R(px,py,1,1,['#9fe3ff','#ffd36a','#c9a8ff'][i%3],al+.3*Math.abs(Math.sin(t*.004+i)));break;
+case 1:R(px,py,s,s*.8,'#1a1a26',.6+.3*al);if(i%4==0)R(px,py,s,1,'#6a4a9a',.6);break;
+case 2:R(px,py,1,1,'#fff',al+.2*Math.abs(Math.sin(t*.004+i)));if(l==2&&i%3==0){R(px,py,s*2,1.5,'#7a8aa8',.6);R(px,py+1.5,1,s,'#7a8aa8',.5)}break;
+case 3:R(px+Math.sin(t*.001+i)*2,py,s*.5+.4,s*.5+.4,'#fff',al+.3);break;
+case 4:R(px,py,s*.6+.3,s*.6+.3,'#9fffe8',al);R(px,py,.6,.6,'#fff',al);if(l==0&&i%4==0){R(px,py,4,1.5,'#0a3a48',.7);R(px+4,py+.3,1.5,1,'#0a3a48',.7)}break;
+case 5:R(px,py,s,1,'#ffb0c0',al*.6);break;
+default:R(px,py,.6,5+s,'#9ab4d8',.3+al*.3)}}}
+x.globalAlpha=1}
+function plane(t,up,od,hf){const bob=RM?0:Math.sin(t*.0035)*1.2,y=34-up+bob,dx=42,dw=18,bl=Math.sin(t*.01)>0;
+for(let i=0;i<5;i++){const u=(t*.09+i*19)%90;R(80-u,y+8+i*6,6+i%2*4,.5,'#fff',.25*(1-u/90))}
+R(0,y-18,11,20,'#8e98ac');R(0,y-18,2,20,'#6a7388');R(0,y-18,11,2,'#eef2f8');R(3,y-13,7,1,'#c43c4a');R(3,y-9,7,2,'#c43c4a');R(-2,y+2,14,3,'#8e98ac');R(0,y-19,1.5,1.5,'#ff3d5e',bl?1:.2);
+R(2,y,78,36,'#b8c0d0');R(2,y,78,4,'#eef2f8');R(2,y+4,78,1,'#8e98ac');R(2,y+27,78,9,'#7e8799');R(2,y+30,78,1,'#5a6378');R(2,y+17,80,2,'#c43c4a');R(2,y+19,80,1,'#8a2230');
+R(80,y+3,3,30,'#b8c0d0');R(83,y+8,2,20,'#9aa3b5');R(85,y+13,1.5,10,'#7e8799');R(81,y+16,3,3,'#0b0d12');
+for(let i=0;i<26;i++){R(4+i*3,y+25,.5,.5,'#5a6378');R(4+i*3,y+7,.4,.4,'#8e98ac')}for(let i=0;i<6;i++)R(10+i*13,y+4,.4,32,'#8e98ac',.5);
+for(let i=0;i<3;i++){R(10+i*9,y+7,5,6,'#2a3a5a');R(11+i*9,y+8,3,4,'#9fd8ff');R(11+i*9,y+8,3,1,'#fff',.7)}R(69,y+5,9,8,'#0b0d12');R(70,y+6,7,3,'#7ec8ff');R(70,y+6,7,1,'#fff',.7);R(73,y+5,.5,8,'#0b0d12');
+R(24,y+32,40,3,'#6a7388');R(20,y+35,48,3,'#4a5266');R(26,y+35,36,1,'#8e98ac');R(20,y+37,1.5,1.5,'#3dff7a',bl?.3:1);
+R(34,y+38,18,9,'#5a6378');R(34,y+38,18,2,'#9aa3b5');R(52,y+39,3,7,'#2a2f3b');R(32,y+39,2,7,'#2a2f3b');R(30.5,y+37,1.2,11,'#c8cdd6',.3);const pb=RM?0:Math.sin(t*.06)*4.5;R(30.8,y+42.5+pb,1.2,1,'#fff',.9);R(30.8,y+42.5-pb,1.2,1,'#fff',.9);
+const T=y+2,Hh=32;R(dx-2,T-2,dw+4,Hh+4,'#4a5266');R(dx-1,T-1,dw+2,Hh+2,'#2a3040');R(dx,T,dw,Hh,'#12151d');
+if(od>0){R(dx,T,dw,Hh,'#ffcf7a',.1+.2*od);R(dx,T,dw,3,'#ffe6a8',.35*od);for(let k=0;k<4;k++)R(dx+3,T+6+k*7,1,3,'#3a4256',.7)}
+R(dx+dw/2-1,T-6,2,2,od>0?'#3dff7a':'#ff3d5e',.7+.3*Math.sin(t*.02));
+if(hf){x.save();x.beginPath();x.rect(dx,T,dw,Hh);x.clip();hf(y);x.restore();x.globalAlpha=1}
+const px=dx-od*(dw-1);R(px+dw,T,1,Hh,'#000',.25*od);R(px,T,dw,Hh,'#a8b0c2');R(px,T,dw,2,'#eef2f8');R(px+dw-1.5,T,1.5,Hh,'#6a7388');R(px+4,T+5,8,7,'#2a3a5a');R(px+5,T+6,6,5,'#9fd8ff');R(px+5,T+6,6,1,'#fff',.7);R(px+dw-4,T+16,1.2,5,'#c43c4a');R(px,T+Hh-2,dw,2,'#7e8799')}
+function line(x0,y0,x1,y1,w,c){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))||1;for(let i=0;i<=n;i++)R(x0+(x1-x0)*i/n-w/2,y0+(y1-y0)*i/n-w/2,w,w,c)}
+function hero(cx,cy,p,t,rot,s,jet){const e=p*p*(3-2*p),by=RM?0:Math.sin(t*.0028)*1.8*bi*(1-e),sw=RM?0:Math.sin(t*.0017)*.05*(1-e)*bi,j=jet==null?1:jet;
+x.save();x.translate(cx,cy+by);x.rotate((rot||0)+e*Math.PI+sw);x.scale(s||1,(s||1)*(1+.14*e*(.4+vv)));x.imageSmoothingEnabled=false;
+if(j>.02){const L=(3.5+(RM?0:Math.sin(t*.03)*1.4+Math.sin(t*.07)*.8))*(1-e*.55)*j;x.globalAlpha=.9*j;x.fillStyle=HC.t;x.fillRect(-4,11,3,L);x.fillRect(1,11,3,L);x.globalAlpha=j;x.fillStyle='#fff';x.fillRect(-3.5,11,2,L*.5);x.fillRect(1.5,11,2,L*.5)}
+x.globalAlpha=1;x.transform(1,0,RM?0:Math.sin(t*.004)*.04,1,0,0);x.drawImage(SP[HERO],-11,-16);x.restore();x.globalAlpha=1}
+function land(t){const gy=H-38,cx=W/2,fk=Math.max(0,flash),u=1.4-fk;
+R(0,gy,W,40,'#10131b');R(0,gy,W,2,'#3a4256');R(0,gy+2,W,1,'#232937');for(let i=0;i<14;i++)R(i*7+(i%3),gy+3+(i%4)*4,5,1,'#1c212d');
+if(fk>0){const L=Math.min(1,u*1.3);for(let i=-4;i<=4;i++)for(let k=0;k<L*(24+hs(i+9,2)*22);k+=1.5)R(cx+i*k*.5,gy+1+k*.24*(1+hs(i,k|0)),1.4,1,'#05060a');circ(cx,gy-12,10+u*26,'#ffd86a',.18*fk,1)}
+R(cx-12,gy-19,8,18,HC.c1);R(cx-14,gy-11,4,11,HC.c2);R(cx-10,gy-5,11,5,HC.s2);R(cx-13,gy-3,5,3,'#111');R(cx+3,gy-10,6,6,HC.s);R(cx+7,gy-9,4,9,HC.s2);R(cx+8,gy-2,6,2,'#111');
+R(cx-6,gy-18,11,11,HC.s);R(cx-1,gy-14,3,3,HC.a);R(cx+4,gy-15,3,13,HC.s);R(cx+3,gy-3,5,3,HC.a);R(cx-10,gy-16,5,3,HC.s);R(cx-12,gy-16,3,3,HC.a);
+R(cx-3.5,gy-25,7,4,HC.c1);R(cx-3,gy-22,6,4,'#d8b48a');R(cx-3,gy-21,6,1.5,HC.a);
+if(fk>0){const a=Math.min(1,fk);circ(cx,gy,u*60,'#ffd86a',.6*a,.12);circ(cx,gy,u*42,'#fff',.7*a,.1);for(let i=0;i<12;i++)R(cx+(hs(i,1)-.5)*u*70,gy-2-u*(4+hs(i,2)*14),3+u*4,2+u*3,'#9aa3b5',.5*a/1.4*1.4);for(let i=0;i<16;i++){const g=hs(i,3)*Math.PI,v=u*30*(.5+hs(i,4));R(cx+Math.cos(g)*v*(i%2?1:-1),gy-Math.sin(g)*v*1.2+u*u*20,1.5,1.5,i%3?'#3a4256':HC.a,a)}x.globalAlpha=1}}
+function wisps(t){if(env()==4)return;const sp=vv;for(let i=0;i<7;i++){const py=((hs(i,2)*(H+40)-t*(.04+sp*.5)*(.5+hs(i,5)))%(H+40)+H+40)%(H+40)-20;cloud(hs(i,1)*W,py,5+hs(i,3)*5,.1+.18*Math.max(pp,sp))}x.globalAlpha=1}
+let lift=.46;function draw(t,dt){const sk=((!RM&&phase==='dive')?vv*.6:0)+((!RM&&phase==='land'&&flash>1.05)?(flash-1.05)*6:0);x.setTransform(3,0,0,3,(Math.random()-.5)*sk*4,(Math.random()-.5)*sk*4);x.imageSmoothingEnabled=false;
+scene(t);wisps(t);if(env()==6&&!RM&&hs(Math.floor(t/90),1)>.985)R(0,0,W,H,'#fff',.2);x.globalAlpha=1;
+if(phase==='land'){land(t);return}
+lift+=((P.className==='res'?.73:.46)-lift)*Math.min(1,dt*.008);const CY=Math.round(H*lift),J=jump,eo=k=>k*k*(3-2*k),cl=v=>Math.max(0,Math.min(1,v));
+pp+=((phase==='dive'?1:0)-pp)*Math.min(1,dt*.006);
+if(J<1){const od=eo(cl(J/.16)),up=eo(cl((J-.52)/.48))*140,pb=RM?0:Math.sin(t*.0035)*1.2,py=34-up+pb,wk=eo(cl((J-.14)/.2));
+plane(t,up,od,J<.38?(y)=>hero(38+13*wk,y+19,0,t,0,1,0):null);if(J<.38&&od>.3)dfx(t,od,py);
+if(J>=.38){const u=cl((J-.38)/.5),hp=v=>{const e=eo(v),h=Math.sin(cl(v*2.2)*Math.PI)*5*(1-v);return[51-6*e,53+(CY-53)*(v*v*.55+e*.45)-h]},p=hp(u),e1=eo(u);hero(p[0],p[1],0,t,0,1+.35*e1,cl((u-.5)/.5))}}
+else hero(W/2,CY,pp,t,0,1.35,1);
+if(pp>.12||vv>.05){const k=Math.max(pp*.5,vv);for(let i=0;i<10+vv*24;i++)R(hs(i,9)*W,(((hs(i,8)*H-t*(.35+vv*2.2))%H)+H)%H,1,6+pp*8+vv*20,'#c8cdd6',.3*k);R(W/2-1,CY-12-vv*50,3,vv*50+10,HC.t,.3*pp);R(W/2,CY-12-vv*60,1,vv*60+10,'#fff',.45*pp)}
+if(J>=1)fx(W/2,CY,t);dvx(t,CY);gfx(t,CY);if(ring>0){circ(W/2,CY,(1-ring)*70,'#ffffff',Math.min(1,ring)*.8,1);circ(W/2,CY,(1-ring)*50,'#c8cdd6',ring*.6,1);x.globalAlpha=1}}
+function homeDraw(t){const s=x,d=Dd;x=hctx;Dd=5350;x.setTransform(3,0,0,3,0,0);x.imageSmoothingEnabled=false;scene(t);wisps(t);x.setTransform(1,0,0,1,0,0);Dd=d;x=s}
+function loop(t){const dt=Math.min(50,t-last||16);last=t;
+if(anim){const k=Math.min(1,(t-anim.s)/anim.d),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;Dd=anim.a+(anim.b-anim.a)*e;vvT=Math.sin(k*Math.PI)*Math.min(1,anim.m/700);if(k>=1){const cb=anim.cb;anim=null;cb&&cb()}}else vvT=0;
+vv+=(vvT-vv)*Math.min(1,dt*.01);
+if(jumping){jump=Math.min(1,jump+dt*(RM?.01:.00022*((jump>.38&&jump<.5)?.55:1)));if(jump>=1){jumping=0;if(!RM)ring=.9}}
+if(jump>=1)bi=Math.min(1,bi+dt*.0012);
+if(flash>0)flash-=dt*.0007;if(ring>0)ring-=dt*.0016;if(gold>0)gold-=dt*.00045;
+if(homeOn)homeDraw(t);else{draw(t,dt);const ce=env();if(ce!==le){le=ce;bn('ENTERING '+E[ce][0].toUpperCase())}}hudu();
+if(asking){const rem=TL-(Date.now()-S.qs)/1000;$('tf').style.width=Math.max(0,rem/TL*100)+'%';$('sec').textContent=Math.max(0,Math.ceil(rem))+'s';$('tf').style.background=rem<5?'#ffffff':'#c8cdd6';if(rem<=0)asking.out()}
+requestAnimationFrame(loop)}
+let hk='';function hudu(){const on=S.started&&!homeOn&&!S.done;if($('hud').style.display!=(on?'flex':'none'))$('hud').style.display=on?'flex':'none';if(!on)return;const n=Math.max(1,Math.min(7,S.ans.length+(asking?1:0))),pips=Array.from({length:7},(_,i)=>{const r=S.ans[i];return `<i style="background:${r?T[r.t][2]:i==n-1?'#fff':'#0b0b0e'}"></i>`}).join(''),k=cum()+'|'+Math.round(Dd)+'|'+pips+n;if(k===hk)return;hk=k;$('hd').textContent=Math.round(Dd).toLocaleString()+'m';$('hs').textContent=cum();$('pp2').innerHTML=pips;$('hq').textContent='QUESTION '+n+' OF 7'}
+const BI={lk:'.XXXXX.|.X...X.|.X...X.|XXXXXXX|XXXXXXX|XXX.XXX|XXXXXXX',down:"...X...|...X...|...X...|XXXXXXX|.XXXXX.|..XXX..|...X...",inf:".......|.XX.XX.|X..X..X|X.X.X.X|X..X..X|.XX.XX.|.......",arc:"..XXX..|.X...X.|X..X..X|X..XX.X|X.....X|.X...X.|..XXX..",chr:".XXXXX.|XX.X.XX|XXXXXXX|.XXXXX.|XX...XX|X.....X|.......",fr:".XX.XX.|XXXXXXX|XXXXXXX|.XXXXX.|..XXX..|...X...|.......",st:"......X|....X.X|..X.X.X|X.X.X.X|XXXXXXX|XXXXXXX|XXXXXXX",hp:"..XXX..|.X...X.|.....X.|...XX..|...X...|.......|...X...",sp:"X.....X|XX...XX|XXXXXXX|XX.X.XX|XXXXXXX|.XXXXX.|..XXX.."};
+function icb(b,c){const k=document.createElement('canvas');k.width=k.height=7;const g=k.getContext('2d');g.fillStyle=c;b.split('|').forEach((r,y)=>[...r].forEach((ch,xx)=>ch=='X'&&g.fillRect(xx,y,1,1)));return k.toDataURL()}
+[['DAILY SEVEN','down',0,'play'],['LOGBOOK','st',0,'lbk'],['HOW TO PLAY','hp',0,'how'],['SUPPORT','sp',0,'dsp'],['','lk',1],['','lk',1]].forEach(([n,ic,lk,id],q)=>{const b=document.createElement('button');b.className=id=='play'?'on':'';b.disabled=!!lk;b.innerHTML=`<img alt="" src="${icb(BI[lk?'lk':ic],id=='play'?'#ffffff':'#c8cdd6')}">${lk?`<span class="bl">${['Xxxxxxxx','Xxxxxxxxx'][q-4]}</span><em>COMING SOON</em>`:n}`;b.onclick=()=>{if(id=='play')op(0);else if(id=='lbk'){op(0);openLB()}else if(id=='how'){op(0);openHP()}else{const d=$(id);d.open=true;d.scrollIntoView({behavior:'smooth'})}};$('tg').append(b)});
+function go(to,cb){const d=Dd,m=Math.abs(to-d);if(!m){phase='free';cb&&cb();return}phase='dive';whoosh(RM?.25:(1300+m*2.6)/1000);anim={m,a:d,b:to,s:performance.now(),d:RM?250:1300+m*2.6,cb:()=>{phase=to>=7000?'land':'free';if(to>=7000)flash=1.4;cb&&cb()}}}
+function showHome(v){homeOn=v;$('home').style.display=v?'block':'none';$('st').style.visibility=v?'hidden':'visible';if(v)$('home').scrollTop=0}
+function openSel(v){$('sel').style.display=v===0?'none':'block'}
+function screen(){$('qo').style.display='none';P.className='';if(S.done||S.ans.length>=7){showHome(0);final()}else if(!S.started){P.innerHTML='';showHome(1)}else{showHome(0);ask()}}
+function startGame(){showHome(0);setTimeout(()=>whoosh(2),1400);S.started=1;save();bn('ENTERING '+E[0][0].toUpperCase());jumping=1;jump=.01;bi=0;phase='free';P.className='';P.innerHTML='';setTimeout(ask,4700)}
+(()=>{$('hpl').textContent=D0+' · 7 questions · 20 seconds each · the same seven for everyone';$('start').onclick=startGame;$('hv').onclick=()=>openSel();$('sb').onclick=()=>{openSel(0);hl()};$('hmb').onclick=$('hm').onclick=()=>op(1);$('hhp').onclick=openHP;$('hst').onclick=openLB})();
+function ask(){const i=S.ans.length,z=Day[i];if(!S.qs){S.qs=Date.now();save()}
+ P.className='';P.innerHTML='';$('qo').style.display='block';$('qm').textContent=`Q${i+1}/7 · ${z.c}`;$('qt').textContent=z.t;
+ let done=0;const fin=(a,t,to)=>{if(done)return;done=1;asking=0;S.qs=0;S.ans.push({a,t,to:to||0});save();$('qo').style.display='none';go(cum()*10,()=>result(S.ans[i],i))};
+ asking={out:()=>fin('',0,1)};
+ const box=(v)=>{$('qa').innerHTML=`<div class="row"><input id="in" maxlength="60" autocomplete="off" autocapitalize="none" aria-label="Your answer" placeholder="Type an answer..."><button id="ok">GO</button></div><p class="m" id="ms"></p>`;const inp=$('in');inp.value=v||'';inp.focus();
+  const sub=()=>{const n=norm(inp.value);if(!n)return;const ex=z.k[n];if(ex)return fin(ex[1],ex[0]);const nr=near(z,n);if(nr){$('qa').innerHTML=`<p>Did you mean <b>${esc(nr[1])}</b>?</p><button id="y">Yes, that’s it</button><button id="no" class="g">No, let me retype</button>`;$('y').focus();$('y').onclick=()=>fin(nr[1],nr[0]);$('no').onclick=()=>box(inp.value);return}
+   const u=ld('cowl-unrec',[]);u.push({d:D0,q:i+1,a:inp.value});sv('cowl-unrec',u.slice(-200));$('ms').textContent='Not quite. Try again before time runs out!';inp.select()};
+  $('ok').onclick=sub;inp.onkeydown=e=>{if(e.key==='Enter')sub()}};box()}
+function result(r,i){if(r.t>=4&&!RM)ring=1;const[nm,pt,c0]=T[r.t],c=r.t?c0:'#c8cdd6',L=S.ans.slice(-3),z=Day[i];let m=MSG[r.t][(i*3+r.t)%MSG[r.t].length];if(r.to)m='Out of time!';if(L.length==3&&L.every(a=>!a.t))m='Tomorrow’s a new day.';
+const tp=z.a[0].split(',').slice(0,3).map(s=>ttl(s.split('|')[0])).join(', ');
+P.className='res';P.innerHTML=`<div class="ic ${r.t==5?'myth':''}" style="color:${c};border-color:${c}"><img alt="" src="${ico(r.t)}"></div><div class="tn" style="color:${c}">${r.to?'TIME’S UP':nm.toUpperCase()}</div><div class="tp">+${pt} POINTS${r.t?'':' · NO DEPTH'}</div><p class="mg">${m}</p><p class="said">People said <b>${esc(tp)}</b>.</p><p class="dm">${r.t?'RARITY SET BY COWL, NOT LIVE DATA':'NOT A RECOGNISED ANSWER'}</p><button class="nb" id="nx">${i<6?'DESCEND ▼':'SEE RESULTS'}</button>`;
+$('nx').onclick=()=>{if(i==6)finish();else ask()}}
+function finish(){S.done=1;save();const sc=cum(),y=new Date(dayNo(D0)*864e5-864e5).toISOString().slice(0,10);if(ST.last!==D0){ST.streak=ST.last===y?ST.streak+1:1;ST.last=D0}ST.longest=Math.max(ST.longest,ST.streak);ST.best=Math.max(ST.best,sc);sv('cowl-stats',ST);final()}
+function final(){const sc=cum(),e=env(),sq=['⬛','⬜','🟩','🟦','🟪','🟨'];
+ P.className='fin';P.innerHTML=`<div class="t">${sc} / 700</div><p>${E[e][0]} · ${Math.round(Dd)} m${Dd<7000?' · '+Math.round(1000-Dd%1000)+' m to next world':' · Landed'}</p><div style="text-align:left" id="ls"></div><button id="sh">Share result</button><p class="m">Next Daily Seven in <b id="cd">${left()}</b></p><p class="m" id="shm"></p>`;
+ S.ans.forEach((r,i)=>{const d=document.createElement('details'),[nm,pt]=T[r.t];d.innerHTML=`<summary class="r"><span>Q${i+1} ${sq[r.t]} ${nm}</span><span>${pt}</span></summary>`;const p=document.createElement('p');p.className='m';p.textContent=`${Day[i].t} — you said: “${r.to?'out of time':r.a||'no answer'}”`;d.append(p);$('ls').append(d)});
+$('sh').onclick=async()=>{const tx=`COWL ${D0}\n${S.ans.map(r=>sq[r.t]).join('')}\n${sc}/700 · ${E[e][0]}\nhttps://playcowl.vercel.app`;try{if(navigator.share)await navigator.share({text:tx});else{await navigator.clipboard.writeText(tx);$('shm').textContent='Copied to clipboard.'}}catch(er){$('shm').textContent=tx}}}
+setInterval(()=>{const c=$('cd');if(c){c.textContent=left();if(today()!==D0)location.reload()}},1000);
+const dr=$('dr'),op=v=>{dr.classList.toggle('o',v);$('sc').classList.toggle('o',v);if(v)$('sx').innerHTML=`Best ${ST.best}/700<br>Streak ${ST.streak} · Longest ${ST.longest}`};
+function reset(){S={d:D0,ans:[],started:0,done:0,qs:0};save();Dd=0;anim=null;phase='plane';jump=0;jumping=0;pp=0;bi=0;flash=0;le=0;asking=0;op(0);screen()};hl();$('x').onclick=$('sc').onclick=()=>op(0);
+const mail=(s,b)=>{location.href=`mailto:${SUPPORT}?subject=${encodeURIComponent(s)}&body=${encodeURIComponent(b)}`};
+$('bug').onclick=()=>mail('COWL – Bug Report',`What went wrong:\n\nWhat I was doing:\n\nPage/question: ${S.done?'results':'question '+Math.min(7,S.ans.length+1)} (${D0})\nDevice: ${navigator.userAgent} · ${innerWidth}x${innerHeight}`);
+$('rq').onclick=()=>{const i=Math.min(6,S.ans.length);mail('COWL – Question Report',`Date: ${D0}\nQuestion ${i+1}: ${Day[i].t}\nIssue (wrong key / answer should count / misleading / typo / wrong rarity):\n\n`)};
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(SUPPORT);$('cpm').textContent='Copied: '+SUPPORT}catch(e){$('cpm').textContent='Support email: '+SUPPORT}};
+
+/* ===== RARITY BADGES ===== */
+const TG=[['#c3c8d2','#7d8492','#3a3e48'],['#ffffff','#c8cdd6','#6a7388'],['#a8f5be','#4CAF6A','#16502c'],['#a9ceff','#3D8BFF','#12388a'],['#e3ccff','#9B5CFF','#45188c'],['#fff3b0','#FFC83D','#a86a00']];
+const stp=(cx,cy,a,b)=>Array.from({length:10},(_,i)=>{const r=-Math.PI/2+i*Math.PI/5,q=i%2?b:a;return(cx+Math.cos(r)*q).toFixed(1)+','+(cy+Math.sin(r)*q).toFixed(1)}).join(' ');
+const RAYS=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,l=i%2?19:25;return`<polygon points="${[a-.2,a+.2].map(d=>(32+Math.cos(d)*10).toFixed(1)+','+(32+Math.sin(d)*10).toFixed(1)).join(' ')} ${(32+Math.cos(a)*l).toFixed(1)},${(32+Math.sin(a)*l).toFixed(1)}"/>`}).join('');
+const emb=i=>{const f=`fill="url(#e${i})" stroke="rgba(0,0,0,.55)" stroke-width=".8" stroke-linejoin="round"`;return[
+`<circle cx="32" cy="25" r="7" ${f}/><path d="M18 47q0-15 14-15t14 15z" ${f}/>`,
+`<path d="M32 13l14 5v11c0 9-6 15-14 19-8-4-14-10-14-19V18z" ${f}/><polygon points="${stp(32,30,7,3)}" fill="#252b3a"/>`,
+`<polygon points="${stp(32,33.5,19,8)}" ${f}/>`,
+`<path d="M13 29c7-9 31-9 38 0 1 9-5 14-12 12l-7-4-7 4c-7 2-13-3-12-12z" ${f}/><path d="M19 30l9 2-1 4c-5 0-8-2-8-6zM45 30l-9 2 1 4c5 0 8-2 8-6z" fill="#0a1430"/>`,
+`<path d="M14 43l-2-19 10 9 10-15 10 15 10-9-2 19z" ${f}/><rect x="14" y="45" width="36" height="5" rx="1" ${f}/><circle cx="32" cy="33" r="2.4" fill="#fff"/><circle cx="21" cy="37" r="1.6" fill="#fff"/><circle cx="43" cy="37" r="1.6" fill="#fff"/>`,
+`<g ${f}>${RAYS}</g><circle cx="32" cy="32" r="9.5" ${f}/><polygon points="${stp(32,32,6,2.4)}" fill="#6b3f00"/>`][i]};
+document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+TG.map((g,i)=>`<linearGradient id="r${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g[0]}"/><stop offset=".5" stop-color="${g[1]}"/><stop offset="1" stop-color="${g[2]}"/></linearGradient><radialGradient id="i${i}" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="${g[2]}"/><stop offset="1" stop-color="#07080d"/></radialGradient><linearGradient id="e${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${g[0]}"/><stop offset="1" stop-color="${g[1]}"/></linearGradient>`).join('')+'</defs></svg>');
+const PB=(()=>{const D=["....oooo","..ooobbb",".oobbbbb",".obbbbbb","obbbbbbb","obbbbbbb","obbbbbbb","obbbbbbb"],EM=[["..XXXX..",".XX..XX.",".....XX.","....XX..","...XX...","...XX...","........","...XX..."],["........","XXXXXXXX","XX.XX.XX","XXXXXXXX",".XXXXXX.","..XXXX..","........","........"],["XXXXXXXX","XX.XX.XX","XXXXXXXX",".XXXXXX.","XX.XX.XX","X..XX..X","X......X","........"],["..XXXX..",".XXXXXX.","XX.XX.XX","XXXXXXXX","XXXXXXXX",".X....X.","........","........"],["...XX...","...XX...","XXXXXXXX",".XXXXXX.","..XXXX..",".XX..XX.",".X....X.","........"],["X..XX..X","XX.XX.XX","XXXXXXXX","XXXXXXXX",".XXXXXX.","........","........","........"]];
+const mx=(h,w)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)*(1-w)+255*w).toString(16).padStart(2,'0')).join(''),sh=(h,w)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)*(1-w)).toString(16).padStart(2,'0')).join('');
+return T.map((tt,t)=>{const k=document.createElement('canvas');k.width=k.height=16;const g=k.getContext('2d'),c=tt[2],cl=mx(c,.4),cd=sh(c,.35);for(let y=0;y<16;y++)for(let x=0;x<16;x++){const ch=D[y<8?y:15-y][x<8?x:15-x];if(ch=='.')continue;let col=ch=='o'?'#05060a':(x+y<9?cl:x+y>22?cd:c);const e=EM[t][y-4];if(e&&e[x-4]=='X')col='#0b0b0e';g.fillStyle=col;g.fillRect(x,y,1,1)}return k.toDataURL()})})();
+const bd=(t,z=48)=>`<img class="bd b${t}" src="${PB[t]}" width="${z}" height="${z}" alt="${T[t][0]}" style="image-rendering:pixelated">`;
+const pm=t=>{const A=MSG[t],L=ld('cowl-lm',{});let i=Math.floor(Math.random()*A.length);if(i===L[t])i=(i+1+Math.floor(Math.random()*(A.length-1)))%A.length;L[t]=i;sv('cowl-lm',L);return i};
+const rk=(z,t)=>({r:1+z.L.filter(e=>e.t>t).length,n:z.L.length});
+function save(){if(!INF)sv('cowl-day',S)}
+/* ===== AUTOCOMPLETE ===== */
+const NM=(()=>{const m=new Map();Q.forEach(z=>z.a.forEach(g=>g.split(',').forEach(e=>e.split('|').forEach(a=>{const k=norm(a);if(k&&!m.has(k))m.set(k,ttl(a))}))));return[...m]})();
+const sug=n=>{const p=[],w=[];for(const[k,v]of NM){if(k.startsWith(n))p.push(v);else if(k.split(' ').some(x=>x.startsWith(n)))w.push(v)}return p.sort((a,b)=>a.length-b.length).concat(w).slice(0,4)};
+/* ===== QUESTION FLOW ===== */
+function ask(){const i=S.ans.length,z=Day[i];if(!S.qs){S.qs=Date.now();save()}
+P.className='';P.innerHTML='';$('qo').style.display='block';$('qm').textContent=`Q${i+1}/7 · ${z.c} · ${['Easy','Medium','Hard'][z.df]}`;$('qt').textContent=z.t;
+let done=0;const fin=(a,t,to)=>{if(done)return;done=1;asking=0;S.qs=0;S.ans.push({a,t,to:to||0,m:pm(t)});save();$('qo').style.display='none';go(cum()*10,()=>result(S.ans[i],i))};
+asking={out:()=>fin('',0,1)};
+const box=v=>{$('qa').innerHTML=`<div class="sg" id="sg"></div><div class="row"><input id="in" maxlength="60" autocomplete="off" autocapitalize="none" aria-label="Your answer" placeholder="Type an answer..."><button id="ok">GO</button></div><p class="m" id="ms"></p>`;const inp=$('in');inp.value=v||'';inp.focus();
+ const sub=()=>{const n=norm(inp.value);if(!n)return;const ex=z.k[n];if(ex)return fin(ex[1],ex[0]);const nr=near(z,n);if(nr){$('qa').innerHTML=`<p>Did you mean <b>${esc(nr[1])}</b>?</p><button id="y">Yes, that’s it</button><button id="no" class="g">No, let me retype</button>`;$('y').focus();$('y').onclick=()=>fin(nr[1],nr[0]);$('no').onclick=()=>box(inp.value);return}
+  const u=ld('cowl-unrec',[]);u.push({d:D0,q:i+1,a:inp.value});sv('cowl-unrec',u.slice(-200));$('ms').textContent='Not quite. Try again before time runs out!';inp.select()};
+ inp.oninput=()=>{const n=norm(inp.value),ls=n.length<2?[]:sug(n);$('sg').innerHTML=ls.map(t=>{const m=t.toLowerCase().startsWith(n)?n.length:0;return`<button type="button" class="sb"><b>${esc(t.slice(0,m))}</b>${esc(t.slice(m))}</button>`}).join('');[...$('sg').children].forEach((b,k)=>b.onclick=()=>{inp.value=ls[k];sub()})};
+ $('ok').onclick=sub;inp.onkeydown=e=>{if(e.key==='Enter')sub()}};box()}
+function result(r,i){chime(r.t);if(r.t>=4&&!RM)ring=1;if(r.t==5&&!r.to)gold=1;const[nm,pt]=T[r.t],c=r.t?T[r.t][2]:'#c8cdd6',z=Day[i];let m=MSG[r.t][r.m%MSG[r.t].length];if(r.to)m='Out of time!';
+const tp=z.a[0].split(',').slice(0,3).map(g=>ttl(g.split('|')[0])).join(', ');
+P.className='res';P.innerHTML=`<div class="rb">${bd(r.t,96)}</div><div class="tn" style="color:${c}">${r.to?'TIME’S UP':nm.toUpperCase()}</div><div class="tp">+${pt} POINTS</div><p class="mg ${r.t==5&&!r.to?'mm':''}">${m}</p><p class="said">You said <b>${esc(r.to?'nothing':r.a||'no answer')}</b> · common answers: ${esc(tp)}.</p><p class="dm">RARITY SET BY COWL, NOT LIVE DATA</p><button class="nb" id="nx">${i<6?'DESCEND ▼':'SEE RESULTS'}</button>`;
+$('nx').onclick=()=>{if(i==6)finish();else ask()}}
+function finish(){S.done=1;save();if(!INF){const sc=cum(),y=new Date(dayNo(D0)*864e5-864e5).toISOString().slice(0,10);if(ST.last!==D0){ST.streak=ST.last===y?ST.streak+1:1;ST.last=D0;ST.n=(ST.n||0)+1;ST.log=(ST.log||[]).concat({n:ST.n,d:D0,sc,r:S.ans.map((a,i)=>{const z=Day[i],k=rk(z,a.t);return[z.t,a.to?'Out of time':a.a||'No answer',a.t,k.r,k.n]})}).slice(-60)}ST.longest=Math.max(ST.longest,ST.streak);ST.best=Math.max(ST.best,sc);sv('cowl-stats',ST)}final()}
+/* ===== RESULTS + ANSWER DETAIL ===== */
+function final(){const sc=cum(),e=env(),sq=['⬛','⬜','🟩','🟦','🟪','🟨'];P.className='fin';
+P.innerHTML=`<div class="fh"><button class="chip" id="fm" aria-label="Menu">≡</button><small>${INF?'INFINITE ROUND':'DAILY SEVEN · '+D0}</small></div><div class="t">${sc} / 700</div><p class="m">${E[e][0]} · ${Math.round(Dd)} m</p><div class="stp">${S.ans.map(r=>bd(r.t,34)).join('')}</div>`+S.ans.map((r,i)=>{const z=Day[i],c=T[r.t][2];return`<button class="rw" data-i="${i}" style="--c:${c}">${bd(r.t,46)}<span class="rt"><small>Q${i+1} · ${z.c}</small><em>${esc(z.t)}</em><b>${esc(r.to?'Out of time':r.a||'No answer')}</b><u>${T[r.t][0].toUpperCase()}</u></span><strong>+${T[r.t][1]}</strong></button>`}).join('')+`<p class="m">Tap an answer to see every answer and what it was worth.</p><button id="sh">Share result</button>`+`<button class="g" id="ol">Open logbook</button><p style="text-align:center"><a class="tt" href="https://www.tiktok.com/@playcowl" target="_blank" rel="noopener">Follow @playcowl on TikTok</a></p><p class="m">Next Daily Seven in <b id="cd">${left()}</b></p>`+`<p class="m" id="shm"></p>`;
+P.querySelectorAll('.rw').forEach(b=>b.onclick=()=>dv(+b.dataset.i));$('fm').onclick=()=>op(1);$('ol').onclick=openLB;
+$('sh').onclick=async()=>{const tx=`COWL ${INF?'Infinite':D0}\n${S.ans.map(r=>sq[r.t]).join('')}\n${sc}/700 · ${E[e][0]}\nhttps://playcowl.vercel.app`;try{if(navigator.share)await navigator.share({text:tx});else{await navigator.clipboard.writeText(tx);$('shm').textContent='Copied to clipboard.'}}catch(er){$('shm').textContent=tx}}}
+function dv(i){const z=Day[i],r=S.ans[i],c=T[r.t][2],L=[...z.L].sort((a,b)=>b.t-a.t||a.n.localeCompare(b.n));let f=-1,q='';P.scrollTop=0;
+P.innerHTML=`<button class="chip" id="bb">‹ BACK TO RESULTS</button><h2 class="dq">${esc(z.t)}</h2><div class="yc" style="--c:${c}">${bd(r.t,64)}<div><b>${T[r.t][0].toUpperCase()} · +${T[r.t][1]}</b><p>You said <b style="font:inherit;color:#fff">${esc(r.to?'nothing':r.a||'no answer')}</b>. ${r.t?esc(MSG[r.t][r.m%MSG[r.t].length]):'Not on our list of answers.'}</p></div></div><div class="fl" id="fl"></div><input id="fq" placeholder="Search all answers..." autocomplete="off" aria-label="Search all answers"><div id="al"></div><p class="m">Anything not listed scores Bystander, 0 points.</p>`;
+const draw=()=>{$('fl').innerHTML=[['All',-1],...[5,4,3,2,1].map(t=>[T[t][0],t])].map(([n,t])=>`<button data-t="${t}" class="${t==f?'on':''}">${t<0?'':bd(t,20)}${n} ${t<0?L.length:L.filter(e=>e.t==t).length}</button>`).join('');$('fl').querySelectorAll('button').forEach(b=>b.onclick=()=>{f=+b.dataset.t;draw()});
+ $('al').innerHTML=L.filter(e=>(f<0||e.t==f)&&(!q||norm(e.n).includes(q))).map(e=>`<div class="ar${e.n===r.a?' me':''}">${bd(e.t,30)}<span>${esc(e.n)}${e.n===r.a?'<i>YOU</i>':''}</span><b style="color:${T[e.t][2]}">+${T[e.t][1]}</b></div>`).join('')||'<p class="m">No match.</p>'};
+draw();$('fq').oninput=e=>{q=norm(e.target.value);draw()};$('bb').onclick=final}
+/* ===== LOGBOOK ===== */
+function openLB(){const L=ST.log||[],n=L.length,av=n?Math.round(L.reduce((a,e)=>a+e.sc,0)/n):0,my=L.reduce((a,e)=>a+e.r.filter(x=>x[2]==5).length,0),top=Math.max(0,...L.map(e=>e.sc)),B=L.slice(-14);
+$('lb').innerHTML=`<button class="chip" id="lbx">‹ BACK</button><h2>LOGBOOK</h2><p class="m">${n?n+' flights logged since '+L[0].d:'No flights logged yet. Finish today’s Daily Seven to start your logbook.'}</p><div class="tl"><div><b>${n}</b><small>FLIGHTS</small></div><div><b>${ST.streak||0}</b><small>STREAK</small></div><div><b>${ST.longest||0}</b><small>BEST STREAK</small></div><div><b style="color:#ffc83d">${ST.best||0}</b><small>BEST SCORE</small></div><div><b>${av}</b><small>AVERAGE</small></div><div><b style="color:#ffc83d">${my}</b><small>MYTHS</small></div></div>`+(n?`<div class="bars">${B.map((e,k)=>`<button data-k="${k}" class="${e.sc==top?'hi':''}" style="height:${Math.max(4,e.sc/7)}%" aria-label="Flight ${e.n}, ${e.sc} points"></button>`).join('')}</div><p class="m" id="bt">Tap a bar for the flight.</p>`+[...L].reverse().map(e=>`<details class="fr"><summary><span><small>FLIGHT ${e.n}</small>${e.d}</span><span class="mb">${e.r.map(x=>bd(x[2],20)).join('')}</span><strong>${e.sc}</strong></summary>${e.r.map((x,k)=>`<div class="ar">${bd(x[2],28)}<span><small>Q${k+1} · ${esc(x[0])}</small>${esc(x[1])}<i>${T[x[2]][0]}${x[2]?' · ranked '+x[3]+' of '+x[4]:' · not on the list'}</i></span><b style="color:${T[x[2]][2]}">+${T[x[2]][1]}</b></div>`).join('')}</details>`).join(''):'');
+$('lb').style.display='block';$('lb').scrollTop=0;$('lbx').onclick=()=>$('lb').style.display='none';$('lb').querySelectorAll('.bars button').forEach(b=>b.onclick=()=>{const e=B[+b.dataset.k];$('bt').textContent=`Flight ${e.n} · ${e.d} · ${e.sc} points`})}
+/* ===== INFINITE MODE ===== */
+function startInf(){INF=1;Day=mkDay();S={d:'inf',ans:[],started:0,done:0,qs:0};Dd=0;anim=null;phase='plane';jump=0;jumping=0;pp=0;bi=0;flash=0;le=0;asking=0;P.className='';P.innerHTML='';$('lb').style.display='none';startGame()}
+function goDaily(){INF=0;Day=DD;S=ld('cowl-day',{});if(S.d!==D0)S={d:D0,ans:[],started:0,done:0,qs:0};Dd=cum()*10;anim=null;jump=S.started?1:0;jumping=0;pp=0;bi=S.started?1:0;flash=0;le=env();asking=0;phase=S.started?'free':'plane';if(S.done&&cum()>=700)phase='land';screen()}
+function reset(){INF=0;Day=DD;S={d:D0,ans:[],started:0,done:0,qs:0};save();Dd=0;anim=null;phase='plane';jump=0;jumping=0;pp=0;bi=0;flash=0;le=0;asking=0;op(0);screen()}
+
+
+/* ===== v5: LOGO, HOME, DID-YOU-MEAN, HOW TO PLAY, HEROES, JUMP FX ===== */
+const LP=['#14161e','#f0f2f8','#7886a0','#5c6880','#b0b6c6','#6c7a94','#8694ae','#505c74','#0b0f28','#364056','#424c62','#222a3e','#2e364a'],LBM="...............AAAAAAAAAAAAAAAAAAA|..........AAAAAABBBBBBBBBBBBBBBBBA|........AAABBBBBCCCCCCCCDDDDDDDEAA|......AAABBCFCGCCCCCCCDDDDDDDDEAA.|.....AABBCCCCCCCCCCCDDDDDDDDDEAA..|....AABCCCCCCCCCCCDDDDDDDHDEEAA...|...AABCCCFCCGGCCCDDDDDDDDDEAAA....|..AABGCCCCCCCEEEEEEEEEEEEEAA......|.AABCCCCCCGBBAAAAAAAAAAAAAA.......|.ABGCCCFCCBAAAAAAAAAA.............|.ABCCCGCCEAAAAAAAAAAAAA...........|AABGGCCCEAAAAAAAAAAAAAAA..........|ABCCCCDDEA.AAAAAAIAAAAAA..........|ABCCDDDEAAAAAAAIIIIIAAAAA.........|ABDDDDDEA.AAAAIIIIIIIAAAA.........|ABDDDFDEA.AAAAIIIIIIIAAAA.........|ABDDDDDEA.AAAAIIIIIIIAAAA.........|ABDDDDDEAAAAAAIIIIIIIAAAA.........|ABDDDDDJBAAAAAAIIIIIAAAAA.........|AABDDKHKEAAAAAAAAIAAAAAA..........|.ABKKKKKKBAAAAAAAAAAAAAA..........|.ABKKKKKKKBAAAAAAAAAAAA...........|.AABKKKKKKKBBAAAAAAAAAAAAAA.......|..AABKKKKKKKLBBBBBBBBBBBBBAA......|...AABKKKKMMMMMJLMMMMMMMLMBAA.....|....AABKMMMMMMMMJMMMMLMLLLLBAA....|.....AABELMMMMMMMMMMMLLLLALLBAA...|......AAABEMMMMMMJLMLLLLLLLLMBAA..|........AAABEEEEMALLLMLLLLLLALBAA.|..........AAAAAABEEEEEEEEEEEEEEBA.|...............AAAAAAAAAAAAAAAAAA.";
+function drawLogo(){const g=$('lg').getContext('2d');LBM.split('|').forEach((r,y)=>[...r].forEach((ch,xx)=>{if(ch!='.'){const k=ch.charCodeAt(0)-65;g.globalAlpha=(k==0||k==8)?.75:1;g.fillStyle=LP[k];g.fillRect(xx,y,1,1)}}));g.globalAlpha=1}
+const GL={C:['.XXXXXX.','XXXXXXXX','XX......','XX......','XX......','XX......','XX......','XXXXXXXX','.XXXXXX.'],O:['.XXXXXX.','XXXXXXXX','XX....XX','XX....XX','XX....XX','XX....XX','XX....XX','XXXXXXXX','.XXXXXX.'],W:['XX....XX','XX....XX','XX....XX','XX.XX.XX','XX.XX.XX','XXXXXXXX','XXXXXXXX','XXX..XXX','.XX..XX.'],L:['XX......','XX......','XX......','XX......','XX......','XX......','XX......','XXXXXXXX','XXXXXXXX']};
+function drawWm(){const g=$('wm').getContext('2d');g.clearRect(0,0,39,18);
+ const E=(ox,oy,f)=>{g.fillStyle=f;[...'COWL'].forEach((ch,i)=>GL[ch].forEach((r,y)=>[...r].forEach((c,x)=>c=='X'&&g.fillRect(2+i*9+x+ox,5+y+oy,1,1))));[[12,4,3],[12,3,2],[12,2,1],[15,4,3],[16,3,2],[17,2,1]].forEach(([a,b,w])=>g.fillRect(a+ox,b+oy,w,1))};
+ E(2,2,'#0a1230');for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)if(a||b)E(a,b,'#05060d');
+ const f=g.createLinearGradient(0,2,0,14);f.addColorStop(0,'#ffffff');f.addColorStop(.4,'#dfe4f0');f.addColorStop(.62,'#8794b0');f.addColorStop(1,'#c4cbdb');E(0,0,f)}
+drawLogo();drawWm();if(document.fonts){document.fonts.load('8px "Press Start 2P"').then(drawWm,()=>{});document.fonts.ready.then(drawWm)}
+$('rk').innerHTML=[0,1,2,3,4,5].map(t=>`<span>${bd(t,44)}<b style="color:${T[t][2]}">${T[t][0].toUpperCase()}</b><i>${T[t][1]}</i></span>`).join('');
+document.querySelectorAll('.sc img').forEach(i=>i.src=icb(BI.lk,'#9fb4d8'));
+/* did-you-mean: only ever offered after Enter, and only when the guess is already close */
+const GEN=new Set('green black white blue gold golden silver dark super wonder captain doctor mister miss lady king queen star fire justice league teen young legion suicide squad hall city tower house lord bat batman woman girl the of and earth new arkham lantern arrow flash man boy manhunter wayne kent allen west'.split(' '));
+const cand=(z,n)=>{if(n.length<3)return null;const sq=n.replace(/ /g,'');for(const k in z.k)if(k.replace(/ /g,'')===sq)return z.k[k];
+ if(n.length>=4&&!n.includes(' ')&&!GEN.has(n)){let b=null;for(const k in z.k){const w=k.split(' ');if(w.length>1&&(w[0]===n||w[w.length-1]===n)&&(!b||z.k[k][0]<b[0]))b=z.k[k]}if(b)return b}
+ return near(z,n)};
+function ask(){const i=S.ans.length,z=Day[i];if(!S.qs){S.qs=Date.now();save()}
+P.className='';P.innerHTML='';$('qo').style.display='block';$('qm').textContent=`Q${i+1}/7 · ${z.c} · ${['Easy','Medium','Hard'][z.df]}`;$('qt').textContent=z.t;
+let done=0;const fin=(a,t,to)=>{if(done)return;done=1;asking=0;S.qs=0;S.ans.push({a,t,to:to||0,m:pm(t)});save();$('qo').style.display='none';go(cum()*10,()=>result(S.ans[i],i))};
+asking={out:()=>fin('',0,1)};
+const box=v=>{$('qa').innerHTML=`<div class="dym" id="dy"></div><div class="row"><input id="in" maxlength="60" autocomplete="off" autocapitalize="none" aria-label="Your answer" placeholder="Type an answer..."><button id="ok">GO</button></div><p class="m" id="ms"></p>`;const inp=$('in');let pend=null;inp.value=v||'';inp.focus();
+ const sub=()=>{const n=norm(inp.value);if(!n)return;if(pend&&pend.n===n)return fin(pend.v[1],pend.v[0]);const ex=z.k[n];if(ex)return fin(ex[1],ex[0]);const c=cand(z,n);
+  if(c){pend={n,v:c};$('dy').innerHTML=`<span>“${esc(inp.value.trim().toLowerCase())}” → <b>“${esc(c[1])}”</b></span><small>TAP GO AGAIN TO CONFIRM · OR EDIT</small>`;$('ms').textContent='';return}
+  const u=ld('cowl-unrec',[]);u.push({d:D0,q:i+1,a:inp.value});sv('cowl-unrec',u.slice(-200));$('dy').innerHTML='';$('ms').textContent='Not quite. Try again before time runs out!';inp.select()};
+ inp.oninput=()=>{pend=null;$('dy').innerHTML='';$('ms').textContent=''};$('ok').onclick=sub;inp.onkeydown=e=>{if(e.key==='Enter')sub()}};box()}
+/* ===== HOW TO PLAY ===== */
+function openHP(){const R6=[[0,'You ran out of time, or the answer isn’t on our list.'],[1,'One of the answers almost everyone gives.'],[2,'Well known, but not the first thing people say.'],[3,'A good pull: most players won’t think of it.'],[4,'A real deep cut.'],[5,'The single rarest answer we allow for that question. Only one exists.']];
+$('hp').innerHTML=`<button class="chip" id="hpx">‹ BACK</button><h1 class="hh">HOW TO PLAY <span>COWL</span></h1><p class="lead">Seven DC questions a day. 20 seconds each. The rarer your right answer, the more points you earn, and the deeper you fall.</p><p>COWL is a free daily DC trivia game that you play in your browser: no download, no account. Every day there are seven new questions and everyone gets the same seven. Your job isn’t just to get them right. It’s to give the right answer nobody else thought of.</p>
+<h3>1. START YOUR DESCENT</h3><p>Open COWL and press <b>Start descent</b>. Your hero boards the plane, steps to the door and leaps. Every answer drops you deeper, through seven worlds, from Crystalis all the way down to Nightfall City.</p>
+<h3>2. ANSWER THE QUESTION</h3><p>A question appears at the top, like <em>Name a Green Lantern</em>. Type any answer that fits and press <b>Enter</b> (or <b>GO</b> on a phone). You have <b>20 seconds</b>, shown by the bar under the question. Wrong guesses don’t cost points, so keep trying until the time runs out.</p><p>Answers can come from the comics, films, TV, animation or games, unless the question says otherwise.</p>
+<h3>3. SPELLING DOESN’T HAVE TO BE PERFECT</h3><p>If your guess is close to a real answer, COWL asks what you meant. Press GO again to confirm, or edit your guess. COWL won’t finish a half-typed answer for you.</p><div class="eg"><small>EXAMPLE</small>“hal jorden” → “Hal Jordan”<br>Tap GO again to confirm · or edit</div><p>Real names count too (<em>Bruce Wayne</em> for Batman), and a full first name or surname of four letters or more can get a prompt. If it’s shared, it goes to the best-known answer.</p>
+<h3>4. THE RARER THE ANSWER, THE MORE POINTS</h3><p>Every right answer has a rank. Obvious answers keep you near the surface. Deep cuts send you plunging.</p>${R6.map(([t,m])=>`<div class="tr" style="--c:${T[t][2]}">${bd(t,40)}<span><b>${T[t][0]}</b><i>${m}</i></span><strong>+${T[t][1]}</strong></div>`).join('')}<p style="margin-top:14px">The highest possible score is <b>700</b>: the Myth answer on all seven questions. Ranks are set by COWL, not live player data.</p>
+<h3>5. SEE YOUR FLIGHT</h3><p>After question seven you land on your results: your score, how deep you went, your seven badges and every answer you gave. Tap any answer to see every answer to that question and what each was worth. Share your result as a row of coloured squares without giving the answers away.</p>
+<h3>6. COME BACK TOMORROW</h3><p>A new set of seven appears every midnight, wherever you are. Your logbook keeps every flight you’ve played, with each answer, its rank and where it landed.</p>
+<h3>TIPS FOR A HIGH SCORE</h3><ul><li><b>Skip the obvious.</b> Batman and Superman score 10. Think of the sidekicks, the villains of the week, the comics-only heroes.</li><li><b>Use all 20 seconds.</b> A wrong guess costs nothing; only running out of time does.</li><li><b>Read the question closely.</b> “Live-action” or “films only” change what counts.</li><li><b>Real names count.</b> If you can’t remember a codename, try the person behind the mask.</li><li><b>Go deep.</b> Every question hides one Myth answer worth 100.</li></ul>
+<button class="go" id="hpgo">${S.done?'BACK TO RESULTS':S.started?'BACK TO THE FLIGHT':'PLAY TODAY’S DAILY SEVEN ▼'}</button><p class="m" style="text-align:center;margin-top:18px">COWL is an unofficial fan-made game, not affiliated with or endorsed by any publisher.</p>`;
+$('hp').style.display='block';$('hp').scrollTop=0;$('hpx').onclick=()=>$('hp').style.display='none';$('hpgo').onclick=()=>{$('hp').style.display='none';if(!S.started&&!S.done&&homeOn)startGame()}}
+/* ===== HEROES: outline, rim light, chest emblems, gear ===== */
+function mk(c){const k=document.createElement('canvas');k.width=22;k.height=32;const g=k.getContext('2d'),P=(a,b,w,h,o)=>{g.fillStyle=o;g.fillRect(a+1,b+1,w,h)},B=(m,a,b,o)=>m.forEach((r,j)=>[...r].forEach((ch,i)=>ch=='X'&&P(a+i,b+j,1,1,o)));
+switch(c.cape){case'long':P(3,10,14,15,c.cd);P(4,10,12,14,c.cp);P(2,15,2,10,c.cd);P(16,15,2,10,c.cd);P(5,22,3,4,c.cp);P(12,22,3,4,c.cp);P(9,12,1,12,c.cd);P(11,12,1,12,c.cd);P(4,24,2,1,c.a);P(15,24,1,1,c.a);break;
+case'short':P(4,10,12,9,c.cd);P(5,10,10,8,c.cp);P(3,13,2,6,c.cd);P(15,13,2,6,c.cd);P(9,11,1,7,c.cd);P(11,11,1,7,c.cd);break;
+case'wings':for(let i=0;i<5;i++){P(i%2,8+i*3,5,2,c.cp);P(15-i%2,8+i*3,5,2,c.cp);P(i%2,8+i*3,5,1,c.a)}P(2,9,4,4,c.cd);P(14,9,4,4,c.cd);break;
+case'flame':for(let i=0;i<7;i++)P(3+i*2,16+(i%2)*3,2,8-(i%2)*3,i%2?c.cp:c.a);P(4,10,12,7,c.cd);P(6,11,8,5,c.cp);P(8,12,4,3,c.a);break}
+P(6,18,3,8,c.d);P(11,18,3,8,c.d);P(6,18,1,6,c.m);P(11,18,1,6,c.m);P(5,23,4,3,c.a);P(11,23,4,3,c.a);P(5,25,4,1,c.d);P(11,25,4,1,c.d);P(5,22,4,1,c.g);P(11,22,4,1,c.g);P(6,21,3,1,c.g);P(11,21,3,1,c.g);
+P(6,9,8,9,c.m);P(6,9,8,1,c.a);P(6,13,8,1,c.d);P(6,16,8,1,c.a);P(6,17,8,1,c.d);P(8,14,1,2,c.d);P(11,14,1,2,c.d);P(9,16,2,1,c.g);
+B({flame:['.X..','XXX.','XXXX','.XX.'],bolt:['..X.','.XX.','XXXX','.XX.','.X..'],ice:['..X..','X.X.X','.XXX.','X.X.X','..X..'],wing:['X...X','XX.XX','XXXXX','.XXX.']}[c.k]||['.XX.'],8,10,c.g);
+P(3,8,4,3,c.a);P(13,8,4,3,c.a);P(3,8,4,1,c.g);P(13,8,4,1,c.g);P(3,10,4,1,c.d);P(13,10,4,1,c.d);P(3,11,3,6,c.m);P(14,11,3,6,c.m);P(3,11,1,6,c.d);P(16,11,1,6,c.d);P(3,14,3,1,c.g);P(14,14,3,1,c.g);P(3,17,3,2,c.a);P(14,17,3,2,c.a);P(3,19,3,1,c.d);P(14,19,3,1,c.d);
+switch(c.head){case'visor':P(7,1,6,8,c.m);P(7,1,6,1,c.a);P(7,4,6,2,'#07080c');P(8,4,4,1,c.g);P(7,8,6,1,c.d);P(6,3,1,3,c.a);P(13,3,1,3,c.a);P(8,6,4,1,c.a);break;
+case'horn':P(7,2,6,7,c.m);P(6,0,2,3,c.a);P(12,0,2,3,c.a);P(7,4,6,2,c.d);P(8,5,1,1,c.g);P(11,5,1,1,c.g);P(7,8,6,1,c.d);P(9,6,2,1,c.d);P(6,0,1,1,c.g);P(13,0,1,1,c.g);break;
+case'crown':P(7,2,6,7,c.m);P(7,0,1,3,c.a);P(9,0,2,2,c.a);P(12,0,1,3,c.a);P(8,4,4,2,'#07080c');P(8,5,4,1,c.g);P(9,1,2,1,c.g);break;
+case'hood':P(6,1,8,9,c.d);P(7,2,6,7,'#05060a');P(8,4,1,2,c.g);P(11,4,1,2,c.g);P(7,1,6,1,c.m);P(5,3,1,5,c.d);P(14,3,1,5,c.d);P(9,0,2,1,c.d);P(7,8,6,1,c.a);break;
+default:P(7,2,6,7,c.m);P(6,0,2,3,c.m);P(12,0,2,3,c.m);P(7,4,6,2,c.d);P(8,5,1,1,c.g);P(11,5,1,1,c.g);P(8,7,4,1,c.a);P(7,2,6,1,c.a)}
+try{const id=g.getImageData(0,0,22,32),d=id.data,o=new Uint8ClampedArray(d),A=(a,b)=>a<0||b<0||a>21||b>31?0:d[(b*22+a)*4+3];
+for(let b=0;b<32;b++)for(let a=0;a<22;a++){const i=(b*22+a)*4;if(d[i+3]){const up=!A(a,b-1)||!A(a-1,b),dn=!A(a+1,b)||!A(a,b+1);for(let j=0;j<3;j++)o[i+j]=up?Math.min(255,d[i+j]*1.22+22):dn?d[i+j]*.7:d[i+j]}else if(A(a-1,b)||A(a+1,b)||A(a,b-1)||A(a,b+1)){o[i]=5;o[i+1]=6;o[i+2]=12;o[i+3]=255}}
+g.putImageData(new ImageData(o,22,32),0,0)}catch(e){}
+return k}
+/* ===== JUMP FX ===== */
+function jfx(J,u,t,hp){if(RM)return;const s=hp(0),k=Math.max(0,1-u/.32);
+if(k>0){R(0,0,W,H,'#fff',.2*k);circ(s[0],s[1],(1-k)*40+2,'#fff',k*.9);circ(s[0],s[1],(1-k)*26+1,HC.t,k*.8);for(let i=0;i<10;i++){const a=hs(i,9)*6.28,r=(1-k)*34*(.5+hs(i,8));R(s[0]+Math.cos(a)*r,s[1]+Math.sin(a)*r*.8,2,2,i%2?HC.a:'#fff',k)}}
+for(let n=1;n<=18;n++){const q=hp(Math.max(0,u-n*.016)),f=1-n/19;R(q[0]-1.5+(hs(n,1)-.5)*4*(1-f),q[1]-2+(hs(n,2)-.5)*3,3.4*f+.6,4.4*f+.6,n%3?HC.t:'#fff',.65*f)}
+for(let i=0;i<16;i++){const y=(hs(i,7)*H*1.2+t*.5*(.6+hs(i,3)))%H,l=8+hs(i,4)*26,xx=((hs(i,5)*(W+40)-t*(.3+hs(i,6)*.4))%(W+40)+W+40)%(W+40)-20;R(xx,y,l,.7,'#fff',.3+.2*u)}
+x.globalAlpha=1}
+function dfx(t,od,py){if(RM)return;for(let i=0;i<10;i++){const sp=.25+hs(i,1)*.3,xx=60+((t*sp+i*17)%34);R(xx,py+6+hs(i,2)*28,5+hs(i,3)*9,.7,'#fff',.35*od*(1-(xx-60)/34))}x.globalAlpha=1}
+/* ===== SOUND ===== */
+let AC=null,MUTE=ld('cowl-mute',0);
+const audio=()=>{try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume()}catch(e){}return AC};
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>{if(!MUTE)audio()},true));
+function note(f,at,d,v,type,f2){const c=AC,t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+function whoosh(d){if(MUTE||!audio())return;const c=AC,n=Math.ceil(c.sampleRate*d),buf=c.createBuffer(1,n,c.sampleRate),a=buf.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime;s.buffer=buf;f.type='bandpass';f.Q.value=.9;f.frequency.setValueAtTime(300,t);f.frequency.exponentialRampToValueAtTime(1600,t+d*.5);f.frequency.exponentialRampToValueAtTime(250,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+d*.5);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f);f.connect(g);g.connect(c.destination);s.start(t)}
+// one sound per rank: the rarer the answer, the longer and richer it is
+function chime(t){if(MUTE||!audio())return;
+ const run=(fs,gap,d,v,type)=>fs.forEach((f,i)=>note(f,i*gap,d,v,type));
+ if(t==0)run([196,147],.18,.3,.09,'sawtooth');
+ else if(t==1)run([523],0,.18,.08);
+ else if(t==2)run([523,659],.09,.2,.08);
+ else if(t==3)run([523,659,784],.09,.24,.09);
+ else if(t==4){run([523,659,784,1047],.09,.3,.09);run([262,392],.27,.5,.1,'triangle')}
+ else{run([523,659,784,1047,1319,1568],.08,.3,.09);[1047,1319,1568].forEach(f=>note(f,.55,1.3,.07,'triangle'));note(65,0,.8,.35,'sine',40);for(let i=0;i<10;i++)note(2093+(i%4)*330,.6+i*.09,.12,.035,'sine')}}
+function soundBtn(){const b=$('snd');b.textContent='Sound: '+(MUTE?'Off':'On');b.onclick=()=>{MUTE=MUTE?0:1;sv('cowl-mute',MUTE);if(AC)MUTE?AC.suspend():AC.resume();soundBtn();if(!MUTE)chime(2)}}
+soundBtn();
+if(S.done&&cum()>=700)phase='land';
+setInterval(()=>{if(!INF&&today()!==D0&&!asking&&!anim&&!jumping)location.reload()},1000);
+requestAnimationFrame(loop);screen();
+</script></body></html>
