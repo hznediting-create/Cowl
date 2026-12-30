@@ -74,7 +74,7 @@ canvas{display:block;image-rendering:pixelated}
 #lg{width:72px;height:72px;margin:0 auto;display:block;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 12px rgba(150,170,220,.35))}
 .logo h2{display:flex;justify-content:center;font:44px "Press Start 2P",monospace;letter-spacing:2px;margin:10px 0 6px;color:transparent;background:linear-gradient(180deg,#fff 0,#c8cdd6 45%,#5a6378 52%,#aeb6c8 100%);-webkit-background-clip:text;background-clip:text;text-shadow:none;filter:drop-shadow(3px 3px 0 #0a1230) drop-shadow(0 0 14px rgba(150,170,220,.4))}
 .logo h2 i{position:relative;font-style:normal}.logo h2 i::before,.logo h2 i::after{content:"";position:absolute;top:-9px;border:solid transparent;border-width:0 6px 11px;border-bottom-color:#c8cdd6}.logo h2 i::before{left:0}.logo h2 i::after{right:0}
-.cs .wide{grid-column:1/3;cursor:pointer;border-color:#9B5CFF}.cs .lkd{opacity:.5}.cs .lkd img{background:#3a4256}.cs .wide em{color:#c49bff}
+.cs .wide{grid-column:1/3;cursor:pointer;border-color:#B536E8}.cs .lkd{opacity:.5}.cs .lkd img{background:#3a4256}.cs .wide em{color:#dd8cff}
 .bd{display:block;flex:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}.b5{animation:mg 2.4s ease-in-out infinite alternate;filter:drop-shadow(0 0 6px rgba(255,200,61,.8))}@keyframes mg{to{filter:drop-shadow(0 0 11px #ffc83d) drop-shadow(0 0 24px rgba(255,200,61,.45))}}
 @media(prefers-reduced-motion:reduce){.b5{animation:none}}
 #p.res .rb .bd{margin:auto;width:min(40vw,150px);height:auto}#p.res .mg.mm{font:italic 600 17px/1.35 Georgia,serif;background:linear-gradient(#fff3b0,#ffc83d);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 8px rgba(255,200,61,.55))}
@@ -181,7 +181,7 @@ function roofBits(cv,z,sky,seed){const g=cv.getContext('2d'),W=cv.width,H=cv.hei
 window.__fine=fineTex;window.__clutter=roofBits;</script>
 <script>
 const SUPPORT='',TL=25;
-const T=[["Bystander",0,"#5A5F6B"],["Civilian",10,"#C8CDD6"],["Sidekick",30,"#4CAF6A"],["Vigilante",60,"#3D8BFF"],["Legend",85,"#9B5CFF"],["Myth",100,"#FFC83D"]];
+const T=[["Bystander",0,"#5A5F6B"],["Civilian",10,"#C8CDD6"],["Sidekick",30,"#4CAF6A"],["Vigilante",60,"#3D8BFF"],["Legend",85,"#B536E8"],["Myth",100,"#FFC83D"]];
 const BM=["..XXX..|..X..X.|....X..|...X...|...X...|.......|...X...","XXXXXXX|XX.X.XX|XXXXXXX|.XXXXX.|.......|.......|.......","XXXXXXX|XX.X.XX|XXXXXXX|.XXXXX.|XX...XX|X.....X|.......","..XXX..|.XXXXX.|XX.X.XX|XXXXXXX|XXXXXXX|.X...X.|.......","...X...|...X...|XXXXXXX|.XXXXX.|..XXX..|.XX.XX.|.X...X.","X..X..X|XX.X.XX|XXXXXXX|XXXXXXX|.XXXXX.|.......|......."];
 const ico=i=>{const k=document.createElement('canvas');k.width=k.height=7;const g=k.getContext('2d');g.fillStyle=T[i][2];BM[i].split('|').forEach((r,y)=>[...r].forEach((c,xx)=>c=='X'&&g.fillRect(xx,y,1,1)));return k.toDataURL()};
 const MSG=[["Come on, do better. I thought you were a DC fan.","I know you can do better than that.","Nothing? Even Alfred knew that one.","Did you even read the comics?","The city asked for a hero. It’s still waiting.","Grounded. Go do your homework.","That one hurt to watch.","Shake it off. Get the next one."],["Every hero has to start somewhere.","You’ve taken your first step.","The journey begins here.","A little knowledge goes a long way."],["Every great hero needs a sidekick.","You’re starting to make a name for yourself.","Not quite the main event, but getting there.","The city’s beginning to recognise you."],["You know your way around the shadows.","The streets are safer with you around.","You’re becoming a force to be reckoned with.","Your reputation is growing."],["Your knowledge belongs in the history books.","Legends are not born. They’re remembered.","Few can stand among the greats.","Your name echoes through the universe."],["Beyond legendary. Almost unbelievable.","Some knowledge cannot be taught.","A name whispered across universes.","You are in a league of your own.","The impossible has become reality."]];
@@ -796,7 +796,7 @@ $('rq').onclick=()=>{const i=Math.min(6,S.ans.length);mail('COWL – Question Re
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(SUPPORT);$('cpm').textContent='Copied: '+SUPPORT}catch(e){$('cpm').textContent='Support email: '+SUPPORT}};
 
 /* ===== RARITY BADGES ===== */
-const TG=[['#c3c8d2','#7d8492','#3a3e48'],['#ffffff','#c8cdd6','#6a7388'],['#a8f5be','#4CAF6A','#16502c'],['#a9ceff','#3D8BFF','#12388a'],['#e3ccff','#9B5CFF','#45188c'],['#fff3b0','#FFC83D','#a86a00']];
+const TG=[['#c3c8d2','#7d8492','#3a3e48'],['#ffffff','#c8cdd6','#6a7388'],['#a8f5be','#4CAF6A','#16502c'],['#a9ceff','#3D8BFF','#12388a'],['#f4c2ff','#B536E8','#5e0a80'],['#fff3b0','#FFC83D','#a86a00']];
 const stp=(cx,cy,a,b)=>Array.from({length:10},(_,i)=>{const r=-Math.PI/2+i*Math.PI/5,q=i%2?b:a;return(cx+Math.cos(r)*q).toFixed(1)+','+(cy+Math.sin(r)*q).toFixed(1)}).join(' ');
 const RAYS=Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,l=i%2?19:25;return`<polygon points="${[a-.2,a+.2].map(d=>(32+Math.cos(d)*10).toFixed(1)+','+(32+Math.sin(d)*10).toFixed(1)).join(' ')} ${(32+Math.cos(a)*l).toFixed(1)},${(32+Math.sin(a)*l).toFixed(1)}"/>`}).join('');
 const emb=i=>{const f=`fill="url(#e${i})" stroke="rgba(0,0,0,.55)" stroke-width=".8" stroke-linejoin="round"`;return[
@@ -3538,7 +3538,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&DESK.matches)close()});
 <script>
 /* ===== a screen effect for each rarity: burst on lift-off, aura on the way up, finish on arrival ===== */
 (()=>{const c=document.getElementById('rfx'),g=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const C=[['#ff3b4e','#8a1020'],['#eef2fa','#aab4c8'],['#7dffa0','#2fbf62'],['#7cc0ff','#2f6dff'],['#d8a8ff','#8a3cff'],['#ffe27a','#ffb21e']];
+const C=[['#ff3b4e','#8a1020'],['#eef2fa','#aab4c8'],['#7dffa0','#2fbf62'],['#7cc0ff','#2f6dff'],['#eeaaff','#a814e0'],['#ffe27a','#ffb21e']];
 let tier=0,t0=0,end=0,landT=0,flying=0,run=0,W=0,H=0;
 const h=(i,j)=>{const v=Math.sin(i*127.1+j*311.7)*43758.5453;return v-Math.floor(v)},cl=v=>Math.max(0,Math.min(1,v));
 const R=(x,y,w,hh,col,a)=>{if(a<=.01)return;g.globalAlpha=Math.min(1,a);g.fillStyle=col;g.fillRect(x|0,y|0,Math.max(1,w|0),Math.max(1,hh|0))};
